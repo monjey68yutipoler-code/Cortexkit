@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MEME.FUN - Minijuegos Absurdos</title>
+    <!-- Tailwind CSS para diseño ultra rápido -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Estilo Neo-brutalista tipo Neal.fun */
+        .neal-border {
+            border: 4px solid #000000;
+        }
+        .neal-shadow {
+            box-shadow: 5px 5px 0px 0px #000000;
+            transition: all 0.15s ease-in-out;
+        }
+        .neal-shadow:hover {
+            transform: translate(-2px, -2px);
+            box-shadow: 7px 7px 0px 0px #000000;
+        }
+        .neal-shadow:active {
+            transform: translate(2px, 2px);
+            box-shadow: 2px 2px 0px 0px #000000;
+        }
+    </style>
+</head>
+<body class="bg-[#FFF4E0] text-black font-sans min-h-screen pb-12">
+
+    <!-- HEADER / LOGO -->
+    <header class="text-center py-10 px-4">
+        <h1 class="text-5xl md:text-7xl font-black tracking-tight inline-block bg-[#FF6B6B] px-6 py-3 neal-border neal-shadow uppercase transform -rotate-1">
+            🎯 MEME.FUN
+        </h1>
+        <p class="text-lg md:text-xl font-bold mt-6 max-w-xl mx-auto bg-white p-3 neal-border rounded-xl">
+            El rincón de internet con los minijuegos más absurdos e inútiles que vas a jugar hoy.
+        </p>
+    </header>
+
+    <!-- CONTENEDOR PRINCIPAL -->
+    <main class="max-w-6xl mx-auto px-4">
+        
+        <!-- SECCIÓN: JUEGOS DISPONIBLES (GRID) -->
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+            
+            <!-- TARJETA JUEGO 1: GENERADOR DE NICKNAMES (ACTIVO) -->
+            <div class="bg-[#A2E8DD] p-6 rounded-2xl neal-border neal-shadow flex flex-col justify-between">
+                <div>
+                    <div class="text-4xl mb-4">📛</div>
+                    <h2 class="text-2xl font-black mb-2 uppercase">Meme Nickname Generator</h2>
+                    <p class="font-medium text-gray-800 mb-6">
+                        ¿Sin ideas para tu cuenta secundaria o tu perfil de gaming? Deja que el algoritmo más tonto de internet elija por ti.
+                    </p>
+                </div>
+                <button onclick="openGame('nickname-modal')" class="w-full bg-white text-center font-black py-3 px-4 rounded-xl neal-border neal-shadow text-lg uppercase bg-yellow-300">
+                    ¡Jugar Ahora!
+                </button>
+            </div>
+
+            <!-- TARJETA JUEGO 2: TRIVIA DE MEMES (PROTOTIPO ANTERIOR) -->
+            <div class="bg-[#FFD166] p-6 rounded-2xl neal-border neal-shadow flex flex-col justify-between">
+                <div>
+                    <div class="text-4xl mb-4">🧠</div>
+                    <h2 class="text-2xl font-black mb-2 uppercase">Adivina el Meme</h2>
+                    <p class="font-medium text-gray-800 mb-6">
+                        Demuestra si eres un erudito de la cultura de internet o si eres un completo normie en nuestro cuestionario extremo.
+                    </p>
+                </div>
+                <button class="w-full bg-white text-center font-black py-3 px-4 rounded-xl neal-border neal-shadow text-lg uppercase opacity-75 cursor-not-allowed">
+                    Próximamente
+                </button>
+            </div>
+
+            <!-- TARJETA JUEGO 3: MEME COMBINATOR (CONCEPTO) -->
+            <div class="bg-[#F7A6FF] p-6 rounded-2xl neal-border neal-shadow flex flex-col justify-between">
+                <div>
+                    <div class="text-4xl mb-4">🧪</div>
+                    <h2 class="text-2xl font-black mb-2 uppercase">Meme Combinator</h2>
+                    <p class="font-medium text-gray-800 mb-6">
+                        Arrastra dos plantillas clásicas y fusiónalas en un reactor cuántico para descubrir un formato de meme completamente nuevo e ilegal.
+                    </p>
+                </div>
+                <button class="w-full bg-white text-center font-black py-3 px-4 rounded-xl neal-border neal-shadow text-lg uppercase opacity-75 cursor-not-allowed">
+                    Próximamente
+                </button>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- ========================================== -->
+    <!-- MODAL / PANTALLA DEL JUEGO DE NICKNAMES -->
+    <!-- ========================================== -->
+    <div id="nickname-modal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 hidden z-50">
+        <div class="bg-[#E2F0CB] w-full max-w-xl p-6 md:p-8 rounded-3xl neal-border neal-shadow relative transform rotate-1">
+            
+            <!-- Botón Cerrar -->
+            <button onclick="closeGame('nickname-modal')" class="absolute -top-4 -right-4 bg-[#FF6B6B] w-10 h-10 rounded-full neal-border font-black text-xl flex items-center justify-center neal-shadow hover:bg-red-400">
+                ✕
+            </button>
+
+            <div class="text-center">
+                <span class="text-5xl">🤖</span>
+                <h3 class="text-3xl font-black uppercase mt-3 mb-1">Nickname Generator</h3>
+                <p class="font-bold text-gray-700 mb-6">Elige tu categoría y genera tu nueva identidad digital.</p>
+                
+                <!-- Selector de Categorías -->
+                <div class="grid grid-cols-3 gap-2 mb-6">
+                    <button onclick="setCategory('gaming')" id="btn-gaming" class="cat-btn bg-white font-black py-2 px-1 rounded-xl neal-border text-sm md:text-base border-2 border-black bg-yellow-200">🎮 Gamer</button>
+                    <button onclick="setCategory('dank')" id="btn-dank" class="cat-btn bg-white font-black py-2 px-1 rounded-xl neal-border text-sm md:text-base">🌶️ Dank</button>
+                    <button onclick="setCategory('otaku')" id="btn-otaku" class="cat-btn bg-white font-black py-2 px-1 rounded-xl neal-border text-sm md:text-base">💮 Otaku</button>
+                </div>
+
+                <!-- Caja de Resultado -->
+                <div class="bg-white p-6 rounded-2xl neal-border mb-6 min-h-[100px] flex flex-col items-center justify-center relative overflow-hidden">
+                    <div id="nickname-display" class="text-2xl md:text-3xl font-black text-purple-700 tracking-wide">
+                        ¡Haz clic abajo!
+                    </div>
+                </div>
+
+                <!-- Botones de Acción -->
+                <div class="space-y-3">
+                    <button onclick="generateNickname()" class="w-full bg-[#FF6B6B] font-black text-xl py-4 px-6 rounded-xl neal-border neal-shadow uppercase hover:bg-red-400">
+                        ⚡ ¡Generar Nombre! ⚡
+                    </button>
+                    
+                    <button id="copy-btn" onclick="copyToClipboard()" class="w-full bg-white font-bold py-2 px-4 rounded-xl neal-border text-sm hidden">
+                        📋 Copiar al portapapeles
+                    </button>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- SCRIPT DE LÓGICA -->
+    <script>
+        // Bases de datos de palabras para el algoritmo generador
+        const words = {
+            gaming: {
+                prefixes: ["Pro", "Cyber", "Mega", "Alpha", "Toxic", "Ghost", "Pixel", "Shadow", "Speed", "Rage", "Noob", "Vortex"],
+                suffixes: ["Slayer", "Sniper", "Gamer", "Bot", "Master", "Hax", "Hunter", "Reaper", "Glitch", "Lord", "Striker"]
+            },
+            dank: {
+                prefixes: ["Gato", "Capibara", "Cheems", "Shitpost", "Basado", "Sonic", "Fernan", "Shrek", "Chisposo", "El", "Tilin"],
+                suffixes: ["Táctico", "Fino", "Elegante", "Crujiente", "Flujo", "Asmático", "Chiquito", "Supremo", "Prime", "Mofongo"]
+            },
+            otaku: {
+                prefixes: ["Sasuke", "Goku", "Nani", "Kawaii", "Chibi", "Senpai", "Baka", "Otaku", "Shinigami", "Hokage", "Oni"],
+                suffixes: ["Kun", "Chan", "San", "Sama", "Uchiha", "Brief", "Ackerman", "Gojo", "Zoro", "Saiyan"]
+            }
+        };
+
+        let currentCategory = 'gaming';
+
+        // Funciones de navegación (Modales)
+        function openGame(modalId) {
+            document.getElementById(modalId).classList.remove('hidden');
+        }
+
+        function closeGame(modalId) {
+            document.getElementById(modalId).classList.add('hidden');
+        }
+
+        // Selección de categorías
+        function setCategory(category) {
+            currentCategory = category;
+            
+            // Resetear estilos de botones
+            document.querySelectorAll('.cat-btn').forEach(btn => {
+                btn.classList.remove('bg-yellow-200');
+                btn.style.backgroundColor = 'white';
+            });
+            
+            // Iluminar botón activo
+            const activeBtn = document.getElementById(`btn-${category}`);
+            activeBtn.style.backgroundColor = '#FEF08A'; // Tailwind yellow-200
+            
+            document.getElementById('nickname-display').innerText = "¡Listo para generar!";
+            document.getElementById('copy-btn').classList.add('hidden');
+        }
+
+        // Generador aleatorio
+        function generateNickname() {
+            const data = words[currentCategory];
+            
+            const randomPrefix = data.prefixes[Math.floor(Math.random() * data.prefixes.length)];
+            const randomSuffix = data.suffixes[Math.floor(Math.random() * data.suffixes.length)];
+            
+            // Añadir un número random o formato divertido a veces
+            let finalName = "";
+            const styleChance = Math.random();
+            
+            if (currentCategory === 'gaming') {
+                if (styleChance > 0.6) {
+                    finalName = `xX_${randomPrefix}${randomSuffix}_Xx`;
+                } else if (styleChance > 0.3) {
+                    finalName = `${randomPrefix}${randomSuffix}_99`;
+                } else {
+                    finalName = `${randomPrefix}${randomSuffix}`;
+                }
+            } else if (currentCategory === 'dank') {
+                if (styleChance > 0.5) {
+                    finalName = `${randomPrefix} ${randomSuffix}`;
+                } else {
+                    finalName = `${randomPrefix}${randomSuffix}🥵`;
+                }
+            } else {
+                // Otaku
+                finalName = `${randomPrefix}-${randomSuffix}`;
+            }
+
+            // Mostrar el resultado con una animación simple
+            const display = document.getElementById('nickname-display');
+            display.innerText = finalName;
+            
+            // Mostrar botón de copiar
+            const copyBtn = document.getElementById('copy-btn');
+            copyBtn.classList.remove('hidden');
+            copyBtn.innerText = "📋 Copiar al portapapeles";
+        }
+
+        // Función para copiar texto
+        function copyToClipboard() {
+            const text = document.getElementById('nickname-display').innerText;
+            navigator.clipboard.writeText(text).then(() => {
+                document.getElementById('copy-btn').innerText = "✅ ¡Copiado!";
+            });
+        }
+    </script>
+</body>
+</html>

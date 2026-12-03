@@ -1,0 +1,8 @@
+{
+  "name": "CortexKit — Segundo Cerebro y Navaja Suiza Web",
+  "description": "Espacio de trabajo ultrarrápido que combina un segundo cerebro para guardar notas, enlaces, código y tareas con una navaja suiza de herramientas locales sin anuncios ni registros obligatorios.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

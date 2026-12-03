@@ -1,0 +1,2568 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nexus Zone - El Olimpo del Ocio</title>
+    <style>
+        :root {
+            --bg-main: #0a0b10;
+            --bg-card: #121420;
+            --bg-input: #1a1d30;
+            --text-main: #f0f2f5;
+            --text-muted: #8a8f98;
+            --accent-neon: #00ffcc;
+            --accent-purple: #9d4edd;
+            --accent-red: #ff3366;
+            --accent-green: #390099;
+            --border-glow: rgba(0, 255, 204, 0.2);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-main);
+            color: var(--text-main);
+            padding: 20px;
+            line-height: 1.5;
+        }
+
+        header {
+            text-align: center;
+            padding: 30px 10px;
+            background: linear-gradient(135deg, var(--bg-card), #16192b);
+            border-radius: 16px;
+            margin-bottom: 25px;
+            border: 1px solid rgba(0, 255, 204, 0.3);
+            box-shadow: 0 0 20px var(--border-glow);
+        }
+
+        header h1 {
+            font-size: 3rem;
+            color: var(--accent-neon);
+            text-shadow: 0 0 10px rgba(0, 255, 204, 0.5);
+            letter-spacing: 2px;
+        }
+
+        header p {
+            color: var(--text-muted);
+            margin-top: 5px;
+        }
+
+        /* Marcador Global de Puntos */
+        .scoreboard {
+            display: flex;
+            justify-content: space-around;
+            background: #16192b;
+            padding: 15px;
+            border-radius: 12px;
+            margin-top: 15px;
+            border: 1px dashed var(--accent-purple);
+        }
+
+        .score-box {
+            text-align: center;
+        }
+
+        .score-val {
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: var(--accent-neon);
+        }
+
+        .score-lbl {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+        }
+
+        /* Grid Principal */
+        .main-layout {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 25px;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        @media(min-width: 900px) {
+            .main-layout {
+                grid-template-columns: 1fr 1fr;
+            }
+            .full-width {
+                grid-column: span 2;
+            }
+        }
+
+        /* Estilo de Tarjetas */
+        .card {
+            background-color: var(--bg-card);
+            border-radius: 14px;
+            padding: 20px;
+            border: 1px solid rgba(255,255,255,0.05);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .card-title {
+            font-size: 1.4rem;
+            color: var(--accent-purple);
+            margin-bottom: 15px;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            padding-bottom: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .card-title span.badge {
+            font-size: 0.75rem;
+            background: var(--bg-input);
+            padding: 4px 8px;
+            border-radius: 6px;
+            color: var(--accent-neon);
+        }
+
+        /* Logros */
+        .achievements-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+            gap: 12px;
+            margin-top: 10px;
+        }
+
+        .achievement-badge {
+            background: #1a1d30;
+            padding: 12px;
+            border-radius: 10px;
+            text-align: center;
+            border: 1px solid rgba(255,255,255,0.05);
+            opacity: 0.4;
+            transition: all 0.4s ease;
+        }
+
+        .achievement-badge.unlocked {
+            opacity: 1;
+            border-color: var(--accent-neon);
+            box-shadow: 0 0 10px rgba(0, 255, 204, 0.2);
+            background: linear-gradient(145deg, #1a1d30, #132a2d);
+        }
+
+        .ach-icon {
+            font-size: 1.8rem;
+            margin-bottom: 4px;
+        }
+
+        .ach-name {
+            font-weight: bold;
+            font-size: 0.9rem;
+            color: var(--text-main);
+        }
+
+        .ach-desc {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            margin-top: 2px;
+        }
+
+        /* Tienda */
+        .shop-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 15px;
+        }
+
+        .shop-item {
+            background: var(--bg-input);
+            padding: 15px;
+            border-radius: 10px;
+            border: 1px solid rgba(255,255,255,0.05);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        /* Componentes de Interfaz Comunes */
+        button {
+            background-color: var(--accent-purple);
+            color: white;
+            border: none;
+            padding: 10px 16px;
+            font-weight: bold;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            margin-top: 10px;
+        }
+
+        button:hover:not(:disabled) {
+            filter: brightness(1.2);
+            transform: translateY(-1px);
+        }
+
+        button:disabled {
+            background-color: #333;
+            color: #777;
+            cursor: not-allowed;
+        }
+
+        button.btn-neon {
+            background-color: transparent;
+            border: 2px solid var(--accent-neon);
+            color: var(--accent-neon);
+        }
+
+        button.btn-neon:hover:not(:disabled) {
+            background: var(--accent-neon);
+            color: var(--bg-main);
+            box-shadow: 0 0 10px var(--accent-neon);
+        }
+
+        select, input[type="text"] {
+            width: 100%;
+            background: var(--bg-input);
+            border: 1px solid rgba(255,255,255,0.1);
+            color: white;
+            padding: 10px;
+            border-radius: 8px;
+            margin-bottom: 12px;
+            outline: none;
+        }
+
+        select:focus, input[type="text"]:focus {
+            border-color: var(--accent-neon);
+        }
+
+        /* Registro / Feedback de Juegos */
+        .game-log {
+            background: #090a0f;
+            padding: 10px;
+            border-radius: 8px;
+            min-height: 50px;
+            max-height: 100px;
+            overflow-y: auto;
+            margin-top: 10px;
+            font-family: monospace;
+            font-size: 0.85rem;
+            color: var(--accent-neon);
+            border-left: 3px solid var(--accent-purple);
+        }
+
+        /* Estilos Simón Dice */
+        .simon-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            max-width: 260px;
+            margin: 15px auto;
+        }
+
+        .simon-btn {
+            width: 120px;
+            height: 120px;
+            border-radius: 15px;
+            cursor: pointer;
+            opacity: 0.4;
+            transition: opacity 0.2s, transform 0.1s;
+            border: 2px solid rgba(255,255,255,0.1);
+        }
+
+        .simon-btn:active {
+            transform: scale(0.95);
+        }
+
+        .simon-btn.active {
+            opacity: 1 !important;
+            box-shadow: 0 0 25px currentColor;
+        }
+
+        #simon-green { background-color: #2ec4b6; color: #2ec4b6; }
+        #simon-red { background-color: #e71d36; color: #e71d36; }
+        #simon-yellow { background-color: #ff9f1c; color: #ff9f1c; }
+        #simon-blue { background-color: #4361ee; color: #4361ee;}
+
+        /* Ta-Te-Ti */
+        .ttt-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+            max-width: 240px;
+            margin: 15px auto;
+        }
+
+        .ttt-cell {
+            background: var(--bg-input);
+            aspect-ratio: 1;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.8rem;
+            font-weight: bold;
+            cursor: pointer;
+            border: 1px solid rgba(255,255,255,0.05);
+            transition: background 0.2s;
+            color: var(--text-main);
+        }
+
+        .ttt-cell:hover {
+            background: #22263d;
+        }
+
+        /* Carreras */
+        .track-container {
+            background: #181b28;
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 10px;
+            border: 1px solid rgba(255,255,255,0.05);
+        }
+
+        .lane {
+            position: relative;
+            height: 50px;
+            background: #11131c;
+            margin-bottom: 10px;
+            border-radius: 6px;
+            border-bottom: 2px dashed #333;
+            overflow: hidden;
+        }
+
+        .lane::after {
+            content: '🏁';
+            position: absolute;
+            right: 10px;
+            top: 12px;
+            font-size: 1.2rem;
+        }
+
+        .car {
+            position: absolute;
+            left: 0%;
+            top: 8px;
+            font-size: 1.6rem;
+            transition: left 0.4s cubic-bezier(0.1, 0.8, 0.3, 1);
+        }
+
+        /* Atrapa político */
+        .catch-zone {
+            height: 140px;
+            position: relative;
+            background: #090a0f;
+            border-radius: 10px;
+            border: 1px solid rgba(255,255,255,0.05);
+            overflow: hidden;
+        }
+
+        #politic-btn {
+            position: absolute;
+            padding: 8px 12px;
+            background: gold;
+            color: black;
+            font-weight: bold;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: all 0.1s ease;
+            white-space: nowrap;
+            user-select: none;
+        }
+
+        /* Nicks Favoritos */
+        .nick-box-container {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+        .fav-nicks-list {
+            margin-top: 12px;
+            background: #090a0f;
+            border-radius: 8px;
+            padding: 10px;
+            max-height: 130px;
+            overflow-y: auto;
+        }
+        .fav-nick-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 6px 8px;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+            font-size: 0.9rem;
+        }
+        .fav-nick-item:last-child {
+            border-bottom: none;
+        }
+        .delete-nick-btn {
+            background: transparent;
+            color: var(--accent-red);
+            border: none;
+            padding: 2px 6px;
+            cursor: pointer;
+            margin-top: 0;
+        }
+        .delete-nick-btn:hover {
+            color: #ff6688;
+        }
+
+        /* Toasts de Logros */
+        .toast-container {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            z-index: 9999;
+        }
+
+        .toast {
+            background: linear-gradient(135deg, #121420, #1d2035);
+            border: 2px solid var(--accent-neon);
+            padding: 15px 20px;
+            border-radius: 10px;
+            color: white;
+            box-shadow: 0 5px 15px rgba(0,255,204,0.3);
+            margin-top: 10px;
+            animation: slideIn 0.3s ease-out forwards;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        @keyframes slideIn {
+            from { transform: translateX(120%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+
+        .toast.fade-out {
+            animation: slideOut 0.3s ease-in forwards;
+        }
+
+        @keyframes slideOut {
+            from { transform: translateX(0); opacity: 1; }
+            to { transform: translateX(120%); opacity: 0; }
+        }
+        
+        .reset-container {
+            text-align: center;
+            margin-top: 30px;
+            margin-bottom: 10px;
+        }
+        .btn-reset {
+            background: transparent;
+            color: var(--text-muted);
+            border: 1px solid #333;
+            font-size: 0.8rem;
+            padding: 6px 12px;
+        }
+        .btn-reset:hover {
+            border-color: var(--accent-red);
+            color: var(--accent-red);
+        }
+    
+    /* ===== NEXUS ZONE 2.0: CYBERPUNK LAYER ===== */
+    :root {
+      --bg-main:#070812;
+      --bg-card:rgba(15,17,35,.92);
+      --bg-input:#10152b;
+      --text-main:#f4f6ff;
+      --text-muted:#a0a6c0;
+      --accent-neon:#39f5ff;
+      --accent-purple:#b44dff;
+      --accent-red:#ff3e82;
+      --accent-green:#39f5ff;
+      --border-glow:rgba(57,245,255,.22);
+    }
+    html { scroll-behavior:smooth; }
+    body {
+      padding:clamp(12px,2.5vw,30px);
+      background:
+        radial-gradient(ellipse at 12% 0%,rgba(180,77,255,.18),transparent 34%),
+        radial-gradient(ellipse at 90% 8%,rgba(57,245,255,.13),transparent 32%),
+        linear-gradient(145deg,#070812 0%,#0a0c1b 55%,#080914 100%);
+      background-attachment:fixed;
+      overflow-x:hidden;
+    }
+    body::before {
+      content:""; position:fixed; inset:0; pointer-events:none; z-index:-1;
+      opacity:.13;
+      background-image:linear-gradient(rgba(57,245,255,.12) 1px,transparent 1px),
+                       linear-gradient(90deg,rgba(57,245,255,.12) 1px,transparent 1px);
+      background-size:42px 42px;
+      mask-image:linear-gradient(to bottom,black,transparent 78%);
+    }
+    header {
+      position:relative; overflow:hidden; padding:clamp(28px,5vw,58px) 18px 24px;
+      border:1px solid rgba(57,245,255,.38);
+      border-radius:22px;
+      background:linear-gradient(120deg,rgba(18,20,43,.96),rgba(30,13,51,.9));
+      box-shadow:0 0 28px rgba(57,245,255,.12), inset 0 0 45px rgba(180,77,255,.08);
+    }
+    header::after {
+      content:""; position:absolute; width:260px; height:260px; border:1px solid rgba(57,245,255,.16);
+      border-radius:50%; right:-95px; top:-140px; box-shadow:0 0 0 24px rgba(57,245,255,.025),0 0 0 50px rgba(180,77,255,.025);
+    }
+    header h1 {
+      font-size:clamp(2.1rem,7vw,4.2rem); letter-spacing:clamp(2px,1vw,8px);
+      color:#d9fbff; text-shadow:0 0 8px #39f5ff,0 0 24px rgba(57,245,255,.65),3px 3px 0 rgba(180,77,255,.65);
+    }
+    header p { color:#c0c5df; letter-spacing:.04em; }
+    .scoreboard {
+      max-width:560px; margin:22px auto 0; gap:14px;
+      background:rgba(5,8,20,.62); border:1px solid rgba(180,77,255,.55);
+      box-shadow:inset 0 0 22px rgba(180,77,255,.08);
+    }
+    .score-val { text-shadow:0 0 12px rgba(57,245,255,.5); }
+    .nexus-nav {
+      max-width:1400px; margin:0 auto 22px; display:flex; flex-wrap:wrap; gap:9px;
+      align-items:center; justify-content:center; padding:12px;
+      background:rgba(12,14,29,.86); border:1px solid rgba(180,77,255,.28);
+      border-radius:14px; backdrop-filter:blur(12px);
+    }
+    .nexus-nav a {
+      color:#dce7ff; text-decoration:none; font-size:.86rem; font-weight:700;
+      padding:9px 13px; border-radius:8px; border:1px solid transparent;
+      transition:.2s ease;
+    }
+    .nexus-nav a:hover { color:var(--accent-neon); border-color:rgba(57,245,255,.45); background:rgba(57,245,255,.07); }
+    .card {
+      background:linear-gradient(150deg,rgba(19,22,44,.96),rgba(12,14,29,.96));
+      border:1px solid rgba(180,77,255,.19);
+      box-shadow:0 12px 35px rgba(0,0,0,.34),inset 0 1px rgba(255,255,255,.025);
+      transition:border-color .22s,transform .22s,box-shadow .22s;
+    }
+    .card:hover { border-color:rgba(57,245,255,.35); box-shadow:0 14px 38px rgba(0,0,0,.4),0 0 18px rgba(57,245,255,.055); }
+    .card-title { color:#d28aff; border-bottom-color:rgba(57,245,255,.18); }
+    .card-title span.badge { border:1px solid rgba(57,245,255,.2); }
+    button {
+      background:linear-gradient(105deg,#8738d4,#b13dff);
+      box-shadow:0 4px 15px rgba(160,65,255,.17);
+    }
+    button.btn-neon { border-color:var(--accent-neon); color:var(--accent-neon); }
+    button.btn-neon:hover:not(:disabled) { background:var(--accent-neon); color:#050812; box-shadow:0 0 18px rgba(57,245,255,.35); }
+    input[type="text"],select { background:rgba(7,10,24,.9); border-color:rgba(180,77,255,.25); }
+    input[type="text"]:focus,select:focus { border-color:var(--accent-neon); box-shadow:0 0 0 3px rgba(57,245,255,.09); }
+    .achievement-badge.unlocked { border-color:var(--accent-neon); box-shadow:0 0 16px rgba(57,245,255,.16); }
+    .shop-item,.track-container { border:1px solid rgba(57,245,255,.12); }
+    .online-note { font-size:.76rem; color:var(--text-muted); margin-top:9px; line-height:1.45; }
+    @media(max-width:560px) {
+      body { padding:10px; }
+      header { border-radius:15px; }
+      .scoreboard { padding:10px 5px; }
+      .score-val { font-size:1.45rem; }
+      .nexus-nav { justify-content:flex-start; }
+      .nexus-nav a { padding:8px 10px; font-size:.8rem; }
+      .simon-btn { width:min(34vw,120px); height:min(34vw,120px); }
+      .nick-box-container { flex-wrap:wrap; }
+      .nick-box-container input { min-width:0; }
+    }
+    @media(prefers-reduced-motion:reduce) {
+      *,*::before,*::after { scroll-behavior:auto !important; animation-duration:.01ms !important; transition-duration:.01ms !important; }
+    }
+
+    
+        /* Simulador de la semana: barras de Energía y Reputación */
+        .story-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 14px; }
+        .story-stat { background: rgba(5,8,20,.58); border: 1px solid rgba(57,245,255,.14); border-radius: 10px; padding: 10px 12px; }
+        .story-stat-head { display: flex; justify-content: space-between; font-size: .8rem; color: var(--text-muted); margin-bottom: 6px; }
+        .story-stat-head b { color: var(--text-main); }
+        .story-bar { height: 8px; border-radius: 6px; background: #090a0f; overflow: hidden; }
+        .story-bar > div { height: 100%; width: 70%; border-radius: 6px; background: var(--accent-neon); transition: width .4s ease, background .3s; }
+        .story-bar > div.reputation { background: var(--accent-purple); }
+        .story-bar > div.low { background: var(--accent-red); }
+        .story-delta { min-height: 1.3em; font-size: .82rem; color: var(--accent-neon); margin-bottom: 8px; font-family: monospace; }
+        .story-rule { font-size: .76rem; color: var(--text-muted); margin-bottom: 12px; line-height: 1.45; }
+        /* Nexus Zone 2.2: el arcade va primero */
+        #achievements { order: 90; }
+        #shop { order: 91; }
+        #nick-generator { order: 92; }
+        .arcade-intro {
+            grid-column: 1 / -1;
+            padding: 17px 20px;
+            border: 1px solid rgba(157,78,221,.38);
+            border-radius: 14px;
+            background: linear-gradient(110deg, rgba(0,255,204,.08), rgba(157,78,221,.16));
+            color: var(--text-muted);
+        }
+        .arcade-intro strong { color: var(--text-main); }
+        .chaos-card { border-color: rgba(0,255,204,.32); }
+        .chaos-result {
+            min-height: 92px;
+            display: grid;
+            place-items: center;
+            text-align: center;
+            padding: 18px;
+            margin: 12px 0;
+            border-radius: 12px;
+            background: rgba(0,255,204,.07);
+            border: 1px dashed rgba(0,255,204,.38);
+            font-size: 1.08rem;
+            font-weight: 700;
+        }
+        .chaos-tag {
+            color: var(--accent-neon);
+            font-size: .75rem;
+            letter-spacing: .12em;
+            text-transform: uppercase;
+        }
+
+        /* ---------- Reto diario ---------- */
+        .daily-body { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+        .daily-icon { font-size: 2.4rem; line-height: 1; }
+        .daily-info { flex: 1; min-width: 220px; }
+        .daily-text { font-size: 1.05rem; font-weight: 700; margin-bottom: 8px; }
+        .daily-bar { height: 10px; border-radius: 8px; background: #090a0f; overflow: hidden; }
+        .daily-bar > div { height: 100%; width: 0; background: linear-gradient(90deg, var(--accent-purple), var(--accent-neon)); transition: width .4s ease; }
+        .daily-meta { display: flex; justify-content: space-between; gap: 10px; font-size: .82rem; color: var(--text-muted); margin-top: 6px; }
+        .daily-go { padding: 10px 16px; border: 1px solid var(--accent-neon); border-radius: 8px; color: var(--accent-neon); text-decoration: none; font-weight: bold; font-size: .9rem; white-space: nowrap; transition: all .2s; }
+        .daily-go:hover { background: var(--accent-neon); color: #050812; }
+        #daily.daily-done { border-color: rgba(0,255,204,.45); }
+        #daily.daily-done .daily-bar > div { background: var(--accent-neon); }
+
+        /* ---------- Salón de récords ---------- */
+        #records { order: 89; }
+        .records-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(215px, 1fr)); gap: 12px; }
+        .record-tile { display: flex; gap: 12px; align-items: center; padding: 12px; border-radius: 10px; background: var(--bg-input); border: 1px solid rgba(255,255,255,.05); transition: border-color .3s, box-shadow .3s; }
+        .record-tile.has { border-color: rgba(0,255,204,.2); }
+        .record-tile.new { border-color: var(--accent-neon); box-shadow: 0 0 18px rgba(0,255,204,.35); }
+        .record-icon { font-size: 1.7rem; }
+        .record-name { font-size: .78rem; color: var(--text-muted); }
+        .record-val { font-size: 1.2rem; font-weight: 800; color: var(--accent-neon); }
+        .record-val.empty { color: var(--text-muted); font-weight: 600; }
+        .record-desc { font-size: .72rem; color: var(--text-muted); }
+
+        /* ---------- Tienda con efectos ---------- */
+        .shop-item.cant button { opacity: .55; }
+        .shop-item.owned { border-color: rgba(0,255,204,.3); }
+        .shop-item.owned button:disabled { background: transparent; border: 1px solid rgba(0,255,204,.45); color: var(--accent-neon); box-shadow: none; }
+        .perk-group { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+
+        /* Generador: copiar nick */
+        #copy-nick-btn {
+            background: linear-gradient(105deg,#155e75,#0891b2);
+        }
+
+
+        /* Niveles independientes por minijuego */
+        .game-level-badge {
+            display:inline-flex;
+            align-items:center;
+            gap:4px;
+            margin-left:6px;
+            padding:3px 8px;
+            border-radius:999px;
+            border:1px solid rgba(0,255,204,.35);
+            background:rgba(0,255,204,.08);
+            color:var(--accent-neon);
+            font-size:.72rem;
+            font-weight:800;
+            white-space:nowrap;
+            box-shadow:0 0 10px rgba(0,255,204,.08);
+        }
+        .game-level-xp {
+            font-size:.68rem;
+            color:var(--text-muted);
+            margin-left:4px;
+            white-space:nowrap;
+        }
+
+        /* Carrera vertical: el Twingo se controla con el botón de acelerar */
+        .vertical-track {
+            display: flex;
+            justify-content: center;
+            align-items: stretch;
+            gap: 14px;
+            min-height: 430px;
+            padding: 18px;
+        }
+
+        .vertical-track .lane {
+            position: relative;
+            flex: 1;
+            max-width: 180px;
+            height: 390px;
+            margin: 0;
+            border-bottom: none;
+            border-right: 2px dashed #333;
+            border-radius: 8px;
+            background:
+                repeating-linear-gradient(
+                    to bottom,
+                    #11131c 0,
+                    #11131c 38px,
+                    #181b28 38px,
+                    #181b28 76px
+                );
+            overflow: hidden;
+        }
+
+        .vertical-track .lane:last-child {
+            border-right: none;
+        }
+
+        .vertical-track .lane::after {
+            content: '🏁';
+            position: absolute;
+            top: 8px;
+            left: 50%;
+            right: auto;
+            transform: translateX(-50%);
+            font-size: 1.2rem;
+        }
+
+        .vertical-track .car {
+            left: 50%;
+            top: auto;
+            bottom: 8px;
+            transform: translateX(-50%);
+            transition: bottom 0.18s cubic-bezier(0.1, 0.8, 0.3, 1);
+            z-index: 2;
+        }
+
+        .lane-label {
+            position: absolute;
+            bottom: 5px;
+            left: 50%;
+            transform: translateX(-50%);
+            color: var(--text-muted);
+            font-size: .7rem;
+            font-weight: 700;
+            z-index: 3;
+            pointer-events: none;
+        }
+
+        .race-controls {
+            display: grid;
+            gap: 8px;
+            margin-top: 10px;
+        }
+
+        @media(max-width:560px) {
+            .vertical-track { min-height: 350px; }
+            .vertical-track .lane { height: 320px; }
+        }
+
+    
+        /* Carrera tipo reloj infantil */
+        .race-hud {
+            display:flex; justify-content:space-between; gap:8px; margin:8px 0;
+            font-size:.8rem; padding:7px 10px; border-radius:10px;
+            background:rgba(0,0,0,.18);
+        }
+        .vertical-track {
+            position:relative; height:420px; min-height:420px; overflow:hidden;
+            border-radius:18px; padding:0 !important; background:#222;
+            border:3px solid rgba(255,255,255,.15);
+        }
+        .race-road {
+            position:absolute; inset:0; overflow:hidden;
+            background:repeating-linear-gradient(0deg,#333 0,#333 35px,#383838 36px,#383838 70px);
+        }
+        .road-center-line {
+            position:absolute; top:0; bottom:0; left:50%; width:5px;
+            transform:translateX(-50%);
+            background:repeating-linear-gradient(to bottom,rgba(255,255,255,.65) 0 25px,transparent 25px 50px);
+            opacity:.5;
+        }
+        .finish-line {
+            position:absolute; top:0; left:0; right:0; z-index:6;
+            text-align:center; padding:5px; font-weight:800; font-size:.8rem;
+            background:repeating-linear-gradient(45deg,#fff 0 12px,#111 12px 24px);
+            color:#111;
+        }
+        .player-car {
+            position:absolute; z-index:10; bottom:8%; left:50%;
+            font-size:2.1rem; transition:left .12s ease, bottom .08s linear;
+            filter:drop-shadow(0 3px 3px rgba(0,0,0,.5));
+        }
+        .obstacle,.coin {
+            position:absolute; z-index:8; transform:translate(-50%,-50%);
+            font-size:1.8rem; user-select:none; pointer-events:none;
+        }
+        .coin { z-index:7; font-size:1.6rem; }
+        .race-controls { margin-top:8px; }
+        .steering-row {
+            display:grid; grid-template-columns:1fr 1.6fr 1fr; gap:7px; margin-top:7px;
+        }
+        .steering-row button { min-height:46px; font-size:1rem; }
+        @media (max-width:600px) {
+            .vertical-track { height:460px; min-height:460px; }
+            .player-car { font-size:2.3rem; }
+            .obstacle { font-size:1.9rem; }
+        }
+
+
+        /* Rival bicicleta con cohete */
+        .rival-car {
+            position:absolute; z-index:9; bottom:78%; left:50%;
+            transform:translateX(-50%); font-size:2rem;
+            transition:left .15s ease, bottom .12s linear;
+            filter:drop-shadow(0 3px 3px rgba(0,0,0,.5));
+        }
+
+/* Vibra de carrera injusta */
+        .race-chaos-banner{margin:7px 0;padding:7px 9px;border-radius:9px;text-align:center;font-size:.78rem;font-weight:700;border:1px dashed rgba(255,255,255,.25);background:rgba(255,255,255,.05);min-height:18px;}
+</style>
+</head>
+<body>
+
+    <header>
+        <h1>NEXUS ZONE</h1>
+        <p>Tu Suite Premium de Desperdicio de Tiempo Inteligente e Injusto</p>
+        
+        <div class="scoreboard">
+            <div class="score-box">
+                <div class="score-val" id="global-score">0</div>
+                <div class="score-lbl">Puntos de Orgullo</div>
+            </div>
+            <div class="score-box">
+                <div class="score-val" id="high-score">0</div>
+                <div class="score-lbl">Máximo Récord</div>
+            </div>
+            <div class="score-box">
+                <div class="score-val" id="rank-val" style="font-size:1.1rem; line-height:1.9rem;">Novato del Ocio</div>
+                <div class="score-lbl" id="rank-lbl">Rango</div>
+            </div>
+        </div>
+    </header>
+
+
+    <nav class="nexus-nav" aria-label="Navegación principal">
+      <a href="#daily">📅 Reto diario</a>
+      <a href="#games">🎮 Minijuegos</a>
+      <a href="#chaos-wheel">🎲 Ruleta del caos</a>
+      <a href="#records">🏅 Récords</a>
+      <a href="#achievements">🏆 Logros</a>
+      <a href="#shop">🛒 Tienda</a>
+      <a href="#nick-generator">📛 Nicks</a>
+    </nav>
+
+    <div class="main-layout" id="games">
+
+
+        <!-- RETO DIARIO -->
+        <div class="card full-width" id="daily">
+            <div class="card-title">📅 Reto Diario <span class="badge" id="daily-streak">🔥 0 días</span></div>
+            <div class="daily-body">
+                <div class="daily-icon" id="daily-icon">🎯</div>
+                <div class="daily-info">
+                    <div class="daily-text" id="daily-text">Cargando reto...</div>
+                    <div class="daily-bar"><div id="daily-bar-fill"></div></div>
+                    <div class="daily-meta"><span id="daily-progress">0/0</span><span id="daily-reward"></span></div>
+                </div>
+                <a class="daily-go" id="daily-go" href="#games">Ir al juego ➜</a>
+            </div>
+            <p class="online-note" id="daily-note"></p>
+        </div>
+
+        <!-- SALÓN DE RÉCORDS -->
+        <div class="card full-width" id="records">
+            <div class="card-title">🏅 Salón de Récords <span class="badge">Superar uno: +10 pts</span></div>
+            <div class="records-grid" id="records-grid"></div>
+        </div>
+
+        <!-- SECCIÓN LOGROS (FULL WIDTH) -->
+        <div class="card full-width" id="achievements">
+            <div class="card-title">🏆 Logros del Sistema <span class="badge">Progreso Guardado</span></div>
+            <div class="achievements-grid">
+                <div class="achievement-badge" id="ach-clicker">
+                    <div class="ach-icon">🖱️</div>
+                    <div class="ach-name">Esclavo del Clic</div>
+                    <div class="ach-desc">Haz clic 15 veces en el bot</div>
+                </div>
+                <div class="achievement-badge" id="ach-shop">
+                    <div class="ach-icon">🛒</div>
+                    <div class="ach-name">Capitalista Absurdo</div>
+                    <div class="ach-desc">Compra un ítem en la tienda</div>
+                </div>
+                <div class="achievement-badge" id="ach-simon">
+                    <div class="ach-icon">🧠</div>
+                    <div class="ach-name">Memoria Decente</div>
+                    <div class="ach-desc">Llega a la ronda 4 en Simón</div>
+                </div>
+                <div class="achievement-badge" id="ach-race">
+                    <div class="ach-icon">🏎️</div>
+                    <div class="ach-name">Milagro en Pista</div>
+                    <div class="ach-desc">Gana la carrera con el Twingo</div>
+                </div>
+                <div class="achievement-badge" id="ach-ttt">
+                    <div class="ach-icon">🤡</div>
+                    <div class="ach-name">Víctima del Sistema</div>
+                    <div class="ach-desc">Sufre la trampa del Ta-Te-Ti</div>
+                </div>
+                <div class="achievement-badge" id="ach-week">
+                    <div class="ach-icon">📅</div>
+                    <div class="ach-name">Superviviente de Oficina</div>
+                    <div class="ach-desc">Completa la semana en el Simulador</div>
+                </div>
+                <div class="achievement-badge" id="ach-daily">
+                    <div class="ach-icon">📅</div>
+                    <div class="ach-name">Constante</div>
+                    <div class="ach-desc">Completa un reto diario</div>
+                </div>
+                <div class="achievement-badge" id="ach-streak3">
+                    <div class="ach-icon">🔥</div>
+                    <div class="ach-name">Hábito Peligroso</div>
+                    <div class="ach-desc">3 días seguidos con reto diario</div>
+                </div>
+                <div class="achievement-badge" id="ach-record">
+                    <div class="ach-icon">🏅</div>
+                    <div class="ach-name">Rompe-Marcas</div>
+                    <div class="ach-desc">Supera un récord que ya tenías</div>
+                </div>
+                <div class="achievement-badge" id="ach-magnate">
+                    <div class="ach-icon">👑</div>
+                    <div class="ach-name">Magnate del Ocio</div>
+                    <div class="ach-desc">Acumula 300 puntos totales</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- TIENDA DE MEJORAS -->
+        <div class="card full-width" id="shop">
+            <div class="card-title">🛒 Tienda de Mejoras Absurdas <span class="badge" id="shop-count">0 / 9 mejoras</span></div>
+            <p class="online-note" style="margin:0 0 12px;">Las mejoras son permanentes y cambian cómo juegas. Las que tengas activas aparecen marcadas en la tarjeta de cada juego.</p>
+            <div class="shop-grid" id="shop-grid"></div>
+        </div>
+
+        <!-- GENERADOR DE NICKS -->
+        <div class="card" id="nick-generator">
+            <div class="card-title">📛 Generador de Nicks Estructurados</div>
+            <div>
+                <label style="font-size:0.85rem; color:var(--text-muted);">Elige tu vibra:</label>
+                <select id="nick-theme">
+                    <option value="gamer">Estilo Gamer / Competitivo</option>
+                    <option value="cyber">Ciencia Ficción / Cyberpunk</option>
+                    <option value="fantasy">Fantasía / Místico Medieval</option>
+                    <option value="casual">Casual / Redes Sociales</option>
+                </select>
+                <div class="nick-box-container">
+                    <input type="text" id="generated-nick" readonly placeholder="Tu identidad aparecerá aquí...">
+                    <button id="copy-nick-btn" onclick="copyCurrentNick()" disabled style="margin-top:0; padding:10px;">📋 Copiar</button>
+                    <button id="save-nick-btn" onclick="saveCurrentNick()" disabled style="margin-top:0; padding:10px;">⭐ Guardar</button>
+                </div>
+                <button class="btn-neon" style="width:100%;" onclick="generateNick()">Generar Identidad Estructurada (+5 pts)</button>
+            </div>
+            
+            <div class="fav-nicks-list" id="fav-nicks-container">
+                <div style="color:var(--text-muted); font-size:0.8rem; text-align:center;">No tienes nicks favoritos guardados.</div>
+            </div>
+        </div>
+
+
+        <div class="arcade-intro">
+            <strong>🎮 Bienvenido al arcade.</strong>
+            Aquí vienes a jugar minijuegos, romper récords y hacer cosas cuestionablemente productivas.
+            Todo es singleplayer y funciona en tu navegador.
+        </div>
+
+        <!-- RULETA DEL CAOS: RETOS RANDOM SINGLEPLAYER -->
+        <div class="card chaos-card" id="chaos-wheel">
+            <div class="card-title">🎲 Ruleta del Caos</div>
+            <p style="font-size:.88rem;color:var(--text-muted)">
+                ¿No sabes a qué jugar? Deja que Nexus te asigne una misión completamente innecesaria.
+            </p>
+            <div class="chaos-result" id="chaos-result" aria-live="polite">
+                <span>🎰 Pulsa el botón y acepta tu destino.</span>
+            </div>
+            <button class="btn-neon" style="width:100%;" onclick="spinChaosWheel()">🎲 ¡Sorpréndeme!</button>
+            <p class="online-note" style="margin-top:10px;">Retos para divertirte; no afectan tus puntos ni tu progreso.</p>
+        </div>
+
+        <!-- SIMÓN DICE -->
+        <div class="card" id="game-simon">
+            <div class="card-title"><span>🧠 Simón Dice (Alta Tensión)</span><span class="perk-group" id="perks-simon"></span><span class="game-level-badge" id="level-simon">🎮 Nv. 1 <span class="game-level-xp" id="xp-simon">0/100 XP</span></span></div>
+            <div>
+                <p style="font-size:0.85rem; color:var(--text-muted); text-align:center;" id="simon-status">Pulsa Iniciar para medir tu retención cerebral.</p>
+                <div class="simon-container">
+                    <div class="simon-btn" id="simon-green" onclick="simonClick('green')"></div>
+                    <div class="simon-btn" id="simon-red" onclick="simonClick('red')"></div>
+                    <div class="simon-btn" id="simon-yellow" onclick="simonClick('yellow')"></div>
+                    <div class="simon-btn" id="simon-blue" onclick="simonClick('blue')"></div>
+                </div>
+                <button id="simon-start" style="width:100%;" onclick="startSimon()">Iniciar Sesión de Memoria</button>
+            </div>
+            <div class="game-log" id="simon-log">Log del Cerebro: Esperando datos...</div>
+        </div>
+
+
+        <!-- CARRERA 2D: ESTILO RELOJ INFANTIL -->
+        <div class="card" id="game-race">
+            <div class="card-title"><span>🏎️ Carrera Twingo — Mini Arcade</span><span class="perk-group" id="perks-race"></span><span class="game-level-badge" id="level-race">🎮 Nv. 1 <span class="game-level-xp" id="xp-race">0/100 XP</span></span></div>
+            <div>
+                <p style="font-size:0.85rem; color:var(--text-muted); text-align:center;">
+                    Esquiva obstáculos, recoge monedas y llega a la meta.
+                </p>
+
+                <div class="race-hud">
+                    <span>🏁 Distancia: <b id="race-distance">0%</b></span>
+                    <span>🪙 <b id="race-coins">0</b></span>
+                    <span>❤️ <b id="race-lives">3</b></span><span>🚀 Rival: <b id="race-rival">0%</b></span><span>⚖️ <b id="race-chaos">0%</b></span>
+                </div>
+
+                <div class="track-container vertical-track" id="race-track">
+                    <div class="finish-line">🏁 META 🏁</div>
+                    <div class="race-road">
+                        <div class="rival-car" id="car-rival">🚀</div>
+                        <div class="road-center-line"></div>
+                        <div class="obstacle" id="obstacle-1">🪨</div>
+                        <div class="obstacle" id="obstacle-2">🛢️</div>
+                        <div class="obstacle" id="obstacle-3">🚧</div>
+                        <div class="obstacle" id="obstacle-4">🪨</div>
+                        <div class="coin" id="coin-1">🪙</div>
+                        <div class="coin" id="coin-2">🪙</div>
+                        <div class="coin" id="coin-3">🪙</div>
+                        <div class="car player-car" id="car-player">🚗</div>
+                    </div>
+                </div>
+
+                <div class="race-chaos-banner" id="race-chaos-banner">⚖️ Comisarios: aparentemente imparciales...</div><div class="race-controls">
+                    <button id="race-start" style="width:100%;" onclick="startRace()">🏁 Empezar carrera</button>
+                    <div class="steering-row">
+                        <button id="race-left" onclick="moveTwingo(-1)" disabled>⬅️</button>
+                        <button id="race-accelerate" onclick="accelerateRace()" disabled>🚗 ¡ACELERAR!</button>
+                        <button id="race-right" onclick="moveTwingo(1)" disabled>➡️</button>
+                    </div>
+                </div>
+            </div>
+            <div class="game-log" id="race-log">Comisarios: pista lista. Usa las flechas para esquivar.</div>
+        </div>
+
+        <!-- TRES EN RAYA TRAMPOSO -->
+        <div class="card" id="game-ttt">
+            <div class="card-title"><span>❌ Ta-Te-Ti con Complejo de Superioridad</span><span class="perk-group" id="perks-ttt"></span><span class="game-level-badge" id="level-ttt">🎮 Nv. 1 <span class="game-level-xp" id="xp-ttt">0/100 XP</span></span></div>
+            <div>
+                <p style="font-size:0.85rem; color:var(--text-muted); text-align:center;">Juegas como X. La IA juega limpio... hasta que se frustra.</p>
+                <div class="ttt-grid" id="ttt-board">
+                    <div class="ttt-cell" onclick="tttPlayerMove(0)"></div>
+                    <div class="ttt-cell" onclick="tttPlayerMove(1)"></div>
+                    <div class="ttt-cell" onclick="tttPlayerMove(2)"></div>
+                    <div class="ttt-cell" onclick="tttPlayerMove(3)"></div>
+                    <div class="ttt-cell" onclick="tttPlayerMove(4)"></div>
+                    <div class="ttt-cell" onclick="tttPlayerMove(5)"></div>
+                    <div class="ttt-cell" onclick="tttPlayerMove(6)"></div>
+                    <div class="ttt-cell" onclick="tttPlayerMove(7)"></div>
+                    <div class="ttt-cell" onclick="tttPlayerMove(8)"></div>
+                </div>
+                <button style="width:100%;" onclick="resetTTT()">Reiniciar Tablero</button>
+            </div>
+            <div class="game-log" id="ttt-log">Árbitro: Juego limpio inicializado.</div>
+        </div>
+
+        <!-- EL PSÍQUICO FRUSTRADO -->
+        <div class="card" id="game-guess">
+            <div class="card-title"><span>🔮 El Psíquico Frustrado (Número Secreto)</span><span class="perk-group" id="perks-guess"></span><span class="game-level-badge" id="level-guess">🎮 Nv. 1 <span class="game-level-xp" id="xp-guess">0/100 XP</span></span></div>
+            <div>
+                <p style="font-size:0.85rem; color:var(--text-muted); margin-bottom:10px;">Adivina el número secreto. El rango aumenta con cada nivel.</p>
+                <div style="display:flex; gap:10px;">
+                    <input type="text" id="guess-input" placeholder="Pon tu número">
+                    <button style="margin-top:0;" onclick="checkGuess()">Adivinar</button>
+                </div>
+            </div>
+            <div class="game-log" id="guess-log">Oráculo: Concentrando energías místicas...</div>
+        </div>
+
+        <!-- DUELO PASIVO AGRESIVO -->
+        <div class="card" id="game-rps">
+            <div class="card-title"><span>🃏 Duelo de Piedra, Papel o Tijera</span><span class="perk-group" id="perks-rps"></span><span class="game-level-badge" id="level-rps">🎮 Nv. 1 <span class="game-level-xp" id="xp-rps">0/100 XP</span></span></div>
+            <div>
+                <p style="font-size:0.85rem; color:var(--text-muted); margin-bottom:10px;">Mide tus capacidades tácticas elementales contra un servidor enojado.</p>
+                <div style="display:grid; grid-template-columns: 1fr 1fr 1fr; gap:10px;">
+                    <button class="btn-neon" onclick="playRPS('Piedra')">🪨 Piedra</button>
+                    <button class="btn-neon" onclick="playRPS('Papel')">📄 Papel</button>
+                    <button class="btn-neon" onclick="playRPS('Tijera')">✂️ Tijera</button>
+                </div>
+            </div>
+            <div class="game-log" id="rps-log">Bot Táctico: Analizando tu predecible patrón de conducta.</div>
+        </div>
+
+        <!-- CLICKER DEPRIMENTE -->
+        <div class="card" id="game-clicker">
+            <div class="card-title"><span>🖱️ El Clicker Existencial</span><span class="perk-group" id="perks-clicker"></span><span class="game-level-badge" id="level-clicker">🎮 Nv. 1 <span class="game-level-xp" id="xp-clicker">0/100 XP</span></span></div>
+            <div style="text-align:center;">
+                <p style="font-size:0.85rem; color:var(--text-muted); margin-bottom:10px;">Suma puntos de uno en uno mientras reevalúas tus elecciones de vida.</p>
+                <h2 style="font-size:2.5rem; color:var(--accent-neon);" id="click-counter">0</h2>
+                <button style="width:100%; padding:15px; font-size:1.1rem;" id="click-btn" onclick="processClick()">HACER CLIC EXISTENCIAL (+1 pt)</button>
+            </div>
+            <div class="game-log" id="click-log">Contador: Esperando que sientas el vacío.</div>
+        </div>
+
+        <!-- ATRAPA AL POLÍTICO -->
+        <div class="card">
+            <div class="card-title">💸 Atrapa los Fondos Públicos</div>
+            <div>
+                <p style="font-size:0.85rem; color:var(--text-muted); margin-bottom:8px;">Intenta hacer clic en el presupuesto asignado antes de que desaparezca del radar.</p>
+                <div class="catch-zone" id="catch-area">
+                    <div id="politic-btn" onmouseover="teleportPolitic()">💰 Fondos Públicos</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SIMULADOR DE LA SEMANA LABORAL -->
+        <div class="card full-width" id="story-card">
+            <div class="card-title">☕ Simulador de Decisiones Críticas: Sobrevivir a la Semana <span class="badge" id="story-day">Lunes</span></div>
+            <p class="story-rule">Cada decisión cuesta o recupera ⚡ Energía y 💼 Reputación, y no verás el resultado antes de elegir. Algunas opciones son una apuesta. Si alguna de las dos barras llega a 0, pierdes la semana.</p>
+            <div class="story-stats">
+                <div class="story-stat">
+                    <div class="story-stat-head"><span>⚡ Energía</span><b id="val-energy">70</b></div>
+                    <div class="story-bar"><div id="bar-energy"></div></div>
+                </div>
+                <div class="story-stat">
+                    <div class="story-stat-head"><span>💼 Reputación</span><b id="val-rep">70</b></div>
+                    <div class="story-bar"><div id="bar-rep" class="reputation"></div></div>
+                </div>
+            </div>
+            <div class="story-delta" id="story-delta"></div>
+            <div id="story-container">
+                <p id="story-text" style="margin-bottom:15px;"></p>
+                <div style="display:grid; grid-template-columns:1fr; gap:10px;" id="story-options"></div>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="reset-container">
+        <button class="btn-reset" onclick="resetAllProgress()">Resetear Todo el Progreso Guardado</button>
+    </div>
+
+    <div class="toast-container" id="toast-area"></div>
+
+    <script>
+        // --- ESTADO GLOBAL ---
+        function freshState() {
+            return {
+                score: 0,
+                highScore: 0,
+                clickCount: 0,
+                inventory: [], // IDs de items comprados
+                unlockedAchievements: [], // IDs de logros
+                savedNicks: [], // Lista de nicks guardados
+                storyScene: 'mon_start', // Escena actual del simulador de la semana
+                storyE: 70, // Energía del simulador
+                storyR: 70, // Reputación del simulador
+                storySnap: { scene: 'mon_start', e: 70, r: 70 }, // Punto de reintento
+                records: {}, // Mejor marca por minijuego
+                streaks: { ttt: 0, rps: 0 }, // Rachas de victorias en curso
+                gameLevels: { simon: 1, race: 1, ttt: 1, guess: 1, rps: 1, clicker: 1 },
+                gameXP: { simon: 0, race: 0, ttt: 0, guess: 0, rps: 0, clicker: 0 },
+                daily: null // Reto diario: { date, id, progress, done, streak, lastDone }
+            };
+        }
+        let state = freshState();
+
+        // --- TIENDA: MEJORAS CON EFECTO REAL ---
+        const SHOP_ITEMS = [
+            { id: 1, icon: '🚀', name: 'Alerón de Cartón', price: 50, game: 'race', tag: '🚀 Alerón',
+              desc: 'Tu Twingo corre un 40% más rápido en las carreras.' },
+            { id: 2, icon: '🍷', name: 'Suscripción VIP Clicker', price: 80, game: 'clicker', tag: '🍷 VIP',
+              desc: 'Cada clic vale +2 puntos y el Clicker te insulta con lenguaje corporativo.' },
+            { id: 5, icon: '🧿', name: 'Amuleto de Simón', price: 90, game: 'simon', tag: '🧿 Amuleto',
+              desc: 'Perdona tu primer error en cada partida de Simón.' },
+            { id: 6, icon: '🔮', name: 'Bola de Cristal Usada', price: 110, game: 'guess', tag: '🔮 Bola',
+              desc: 'El Oráculo ya no puede cambiar el número y fallar solo cuesta -2 pts.' },
+            { id: 3, icon: '📢', name: 'Claxon de Cucaracha', price: 120, game: 'race', tag: '📢 Claxon',
+              desc: 'Cada tramo tiene un 15% de sabotear a la bicicleta rival.' },
+            { id: 8, icon: '🎲', name: 'Dados Cargados', price: 130, game: 'rps', tag: '🎲 Dados',
+              desc: 'El 35% de tus derrotas en Piedra, papel o tijera se convierten en empate.' },
+            { id: 7, icon: '🛡️', name: 'Escudo Anti-Trampas', price: 150, game: 'ttt', tag: '🛡️ Escudo',
+              desc: 'La IA del Ta-Te-Ti solo hace trampa el 15% de las veces (antes el 50%).' },
+            { id: 4, icon: '📜', name: 'Diploma Procrastinador', price: 200, game: null,
+              desc: 'Puro estatus: tu rango pasa a figurar como «certificado». No hace nada más, igual que tú hoy.' },
+            { id: 9, icon: '📈', name: 'Interés Compuesto', price: 250, game: null,
+              desc: 'Todas tus ganancias de 10 puntos o más aumentan un 20%.' }
+        ];
+        const PERK_GAMES = ['simon', 'race', 'ttt', 'guess', 'rps', 'clicker'];
+
+        function hasItem(id) { return state.inventory.includes(id); }
+
+        function renderShop() {
+            const grid = document.getElementById('shop-grid');
+            if(!grid) return;
+            grid.innerHTML = '';
+            SHOP_ITEMS.forEach(item => {
+                const div = document.createElement('div');
+                div.className = 'shop-item';
+                div.id = `shop-item-${item.id}`;
+                div.innerHTML = `<div><strong>${item.icon} ${item.name}</strong>` +
+                    `<p style="font-size:0.8rem; color:var(--text-muted); margin:4px 0;">${item.desc}</p></div>` +
+                    `<button id="buy-item-${item.id}" onclick="buyItem(${item.id})"></button>`;
+                grid.appendChild(div);
+            });
+        }
+
+        // --- RANGOS (según tu máximo de puntos) ---
+        const RANKS = [
+            { min: 0,    name: 'Novato del Ocio' },
+            { min: 60,   name: 'Aprendiz del Caos' },
+            { min: 150,  name: 'Veterano del Desperdicio' },
+            { min: 300,  name: 'Magnate del Ocio' },
+            { min: 600,  name: 'Leyenda del Sofá' },
+            { min: 1000, name: 'Deidad Procrastinadora' }
+        ];
+        function rankFor(points) {
+            let r = RANKS[0];
+            RANKS.forEach(x => { if(points >= x.min) r = x; });
+            return r;
+        }
+        function nextRank(points) { return RANKS.find(x => x.min > points) || null; }
+
+        // --- SALÓN DE RÉCORDS ---
+        const RECORD_BONUS = 10;
+        const RECORD_DEFS = [
+            { id: 'points',  icon: '💰', name: 'Puntos de Orgullo',  desc: 'Máximo histórico', unit: 'pts', live: () => state.highScore },
+            { id: 'simon',   icon: '🧠', name: 'Simón Dice',         desc: 'Más rondas superadas en una partida', unit: 'rondas', better: 'max' },
+            { id: 'race',    icon: '🏎️', name: 'Grandes Premios',    desc: 'Victoria más rápida', unit: 's', better: 'min', fmt: v => v.toFixed(1) },
+            { id: 'ttt',     icon: '❌', name: 'Ta-Te-Ti',           desc: 'Mejor racha de victorias', unit: 'seguidas', better: 'max', streak: true },
+            { id: 'guess',   icon: '🔮', name: 'Psíquico Frustrado', desc: 'Menos intentos para acertar', unit: 'intentos', better: 'min' },
+            { id: 'rps',     icon: '🃏', name: 'Piedra, Papel o Tijera', desc: 'Mejor racha de victorias', unit: 'seguidas', better: 'max', streak: true },
+            { id: 'clicker', icon: '🖱️', name: 'Clicker Existencial', desc: 'Más clics en 10 segundos', unit: 'clics', better: 'max' },
+            { id: 'story',   icon: '☕', name: 'Simulador de la Semana', desc: 'Mejor cierre de semana (⚡ + 💼)', unit: '/ 200', better: 'max' }
+        ];
+        const RECORD_BY_ID = {};
+        RECORD_DEFS.forEach(d => { RECORD_BY_ID[d.id] = d; });
+
+        function recordValue(id) {
+            const def = RECORD_BY_ID[id];
+            if(def.live) return def.live();
+            const rec = typeof state.records[id] === 'number' ? state.records[id] : null;
+            if(def.streak) { // la racha en curso también se ve en el panel
+                const best = Math.max(rec || 0, state.streaks[id] || 0);
+                return best > 0 ? best : null;
+            }
+            return rec;
+        }
+
+        function formatRecord(def, v) {
+            if(v === null || v === undefined) return '—';
+            return (def.fmt ? def.fmt(v) : String(v)) + (def.unit ? ' ' + def.unit : '');
+        }
+
+        function renderRecords(flashId) {
+            const grid = document.getElementById('records-grid');
+            if(!grid) return;
+            let html = '';
+            RECORD_DEFS.forEach(def => {
+                const v = recordValue(def.id);
+                const has = v !== null && v !== undefined && v > 0;
+                html += `<div class="record-tile${has ? ' has' : ''}${flashId === def.id ? ' new' : ''}">` +
+                    `<div class="record-icon">${def.icon}</div>` +
+                    `<div><div class="record-name">${def.name}</div>` +
+                    `<div class="record-val${has ? '' : ' empty'}">${has ? formatRecord(def, v) : 'Sin marca'}</div>` +
+                    `<div class="record-desc">${def.desc}</div></div></div>`;
+            });
+            grid.innerHTML = html;
+        }
+
+        // Guarda la marca si mejora la anterior; superar un récord existente da puntos.
+        function submitRecord(id, value) {
+            const def = RECORD_BY_ID[id];
+            if(!def || def.live || typeof value !== 'number' || isNaN(value)) return false;
+            const prev = state.records[id];
+            const first = typeof prev !== 'number';
+            const better = first || (def.better === 'min' ? value < prev : value > prev);
+            if(!better) return false;
+
+            state.records[id] = value;
+            saveToStorage();
+            renderRecords(id);
+            setTimeout(() => renderRecords(), 2500);
+
+            if(first) {
+                showToast(`🏅 Primer récord: ${def.name}`, formatRecord(def, value));
+            } else {
+                showToast(`🏅 ¡Nuevo récord! ${def.name}`, `${formatRecord(def, prev)} ➜ ${formatRecord(def, value)} · +${RECORD_BONUS} pts`);
+                addPoints(RECORD_BONUS, { raw: true });
+                unlockAchievement('ach-record');
+            }
+            return true;
+        }
+
+        // Rachas de victorias (Ta-Te-Ti y Piedra, papel o tijera): el récord se guarda al cortarse la racha
+        function streakWin(id) {
+            state.streaks[id] = (state.streaks[id] || 0) + 1;
+            saveToStorage();
+            renderRecords();
+            return state.streaks[id];
+        }
+        function streakEnd(id) {
+            const s = state.streaks[id] || 0;
+            state.streaks[id] = 0;
+            saveToStorage();
+            if(s > 0) submitRecord(id, s); else renderRecords();
+        }
+
+        // --- RETO DIARIO ---
+        // event: lo que reporta el juego; mode 'add' suma, 'max' guarda el mayor valor alcanzado.
+        const DAILY_CHALLENGES = [
+            { id: 'simon5',    icon: '🧠', game: 'game-simon',     text: 'Llega a la ronda 5 en Simón Dice',                      event: 'simon_round', mode: 'max', goal: 5,   reward: 60 },
+            { id: 'race2',     icon: '🏎️', game: 'game-race',      text: 'Disputa 2 carreras (ganes o pierdas)',                 event: 'race_finish', mode: 'add', goal: 2,   reward: 60 },
+            { id: 'ttt1',      icon: '❌', game: 'game-ttt',       text: 'Gana una partida de Ta-Te-Ti',                          event: 'ttt_win',     mode: 'add', goal: 1,   reward: 60 },
+            { id: 'guess4',    icon: '🔮', game: 'game-guess',     text: 'Adivina el número secreto en 4 intentos o menos',       event: 'guess_fast',  mode: 'add', goal: 1,   reward: 60 },
+            { id: 'rps3',      icon: '🃏', game: 'game-rps',       text: 'Encadena 3 victorias seguidas en Piedra, papel o tijera', event: 'rps_streak', mode: 'max', goal: 3,   reward: 70 },
+            { id: 'click60',   icon: '🖱️', game: 'game-clicker',   text: 'Haz 60 clics en el Clicker Existencial',                event: 'click',       mode: 'add', goal: 60,  reward: 50 },
+            { id: 'nick3',     icon: '📛', game: 'nick-generator', text: 'Genera 3 nicks en el Generador',                        event: 'nick',        mode: 'add', goal: 3,   reward: 40 },
+            { id: 'story4',    icon: '☕', game: 'story-card',     text: 'Llega al jueves en el Simulador de la semana',          event: 'story_day',   mode: 'max', goal: 4,   reward: 70 },
+            { id: 'points100', icon: '💰', game: 'games',          text: 'Suma 100 puntos jugando hoy',                           event: 'points',      mode: 'add', goal: 100, reward: 60 }
+        ];
+        const DAILY_BY_ID = {};
+        DAILY_CHALLENGES.forEach(c => { DAILY_BY_ID[c.id] = c; });
+
+        function pad2(n) { return String(n).padStart(2, '0'); }
+        function dayKey(offset) {
+            const d = new Date();
+            d.setDate(d.getDate() + (offset || 0));
+            return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
+        }
+        function dayNumber(key) {
+            const p = key.split('-').map(Number);
+            return Math.round(Date.UTC(p[0], p[1] - 1, p[2]) / 86400000);
+        }
+        function dayHash(n) {
+            let h = Math.imul(n ^ 0x9e3779b9, 0x85ebca6b);
+            h ^= h >>> 13;
+            h = Math.imul(h, 0xc2b2ae35);
+            h ^= h >>> 16;
+            return h >>> 0;
+        }
+        // El reto depende solo de la fecha. Cada N días salen todos los retos una vez, en orden mezclado
+        // por ciclo, y el primero de un ciclo nunca repite el último del anterior.
+        function cycleOrder(cycle) {
+            const order = DAILY_CHALLENGES.map((_, i) => i);
+            for(let i = order.length - 1; i > 0; i--) {
+                const j = dayHash(cycle * 1009 + i) % (i + 1);
+                [order[i], order[j]] = [order[j], order[i]];
+            }
+            return order;
+        }
+        function challengeFor(key) {
+            const n = dayNumber(key), N = DAILY_CHALLENGES.length;
+            const cycle = Math.floor(n / N), pos = n - cycle * N;
+            const order = cycleOrder(cycle);
+            if(order[0] === cycleOrder(cycle - 1)[N - 1]) [order[0], order[1]] = [order[1], order[0]];
+            return DAILY_CHALLENGES[order[pos]];
+        }
+
+        function ensureDaily() {
+            if(!state.daily || typeof state.daily !== 'object') {
+                state.daily = { date: '', id: '', progress: 0, done: false, streak: 0, lastDone: '' };
+            }
+            const d = state.daily, today = dayKey(0);
+            if(d.date !== today || !DAILY_BY_ID[d.id]) {
+                d.date = today;
+                d.id = challengeFor(today).id;
+                d.progress = 0;
+                d.done = false;
+                saveToStorage();
+            }
+            return d;
+        }
+
+        // Racha visible: sigue viva si completaste el reto hoy o ayer
+        function dailyStreak() {
+            const d = state.daily;
+            if(!d) return 0;
+            return (d.lastDone === dayKey(0) || d.lastDone === dayKey(-1)) ? (d.streak || 0) : 0;
+        }
+
+        function dailyReport(event, value) {
+            const d = ensureDaily();
+            const c = DAILY_BY_ID[d.id];
+            if(d.done || c.event !== event) return;
+            if(c.mode === 'add') d.progress += value; else d.progress = Math.max(d.progress, value);
+            if(d.progress >= c.goal) {
+                d.progress = c.goal;
+                d.done = true;
+                d.streak = (d.lastDone === dayKey(-1)) ? (d.streak || 0) + 1 : 1;
+                d.lastDone = d.date;
+                const reward = c.reward + 10 * Math.min(d.streak - 1, 5);
+                addPoints(reward, { raw: true });
+                showToast('📅 ¡Reto diario cumplido!', `${c.text} · +${reward} pts · 🔥 racha de ${d.streak}`);
+                unlockAchievement('ach-daily');
+                if(d.streak >= 3) unlockAchievement('ach-streak3');
+            }
+            saveToStorage();
+            renderDaily();
+        }
+
+        function renderDaily() {
+            const d = ensureDaily();
+            const c = DAILY_BY_ID[d.id];
+            const streak = dailyStreak();
+            const pct = Math.min(100, Math.round(100 * d.progress / c.goal));
+            document.getElementById('daily-icon').innerText = c.icon;
+            document.getElementById('daily-text').innerText = c.text;
+            document.getElementById('daily-bar-fill').style.width = pct + '%';
+            document.getElementById('daily-progress').innerText = `${Math.min(d.progress, c.goal)} / ${c.goal}`;
+            document.getElementById('daily-streak').innerText = `🔥 ${streak} ${streak === 1 ? 'día' : 'días'}`;
+            document.getElementById('daily-reward').innerText = d.done
+                ? '✅ Cumplido hoy'
+                : `Recompensa: +${c.reward + 10 * Math.min(streak, 5)} pts`;
+            document.getElementById('daily-note').innerText = d.done
+                ? 'Vuelve mañana por un reto nuevo y mantén la racha.'
+                : 'El reto cambia cada día a medianoche. Cada día seguido suma +10 pts extra a la recompensa (hasta +50).';
+            document.getElementById('daily-go').href = '#' + c.game;
+            document.getElementById('daily').classList.toggle('daily-done', !!d.done);
+        }
+
+        // Nombres Limpios Estructurados
+        const nickComponents = {
+            gamer: {
+                prefixes: ['Neon', 'Ghost', 'Shadow', 'Alpha', 'Quantum', 'Viper', 'Cyber'],
+                suffixes: ['Saber', 'Striker', 'Hunter', 'Rex', 'Zero', 'Vortex', 'Rogue']
+            },
+            cyber: {
+                prefixes: ['Matrix', 'Astro', 'Byte', 'Glitch', 'Proxy', 'Vector', 'Pixel'],
+                suffixes: ['Core', 'Node', 'Grid', 'Link', 'Shell', 'Wave', 'Net']
+            },
+            fantasy: {
+                prefixes: ['Mystic', 'Runic', 'Eldritch', 'Frost', 'Iron', 'Solar', 'Void'],
+                suffixes: ['Knight', 'Mage', 'Saber', 'Fang', 'Heart', 'Shield', 'Forge']
+            },
+            casual: {
+                prefixes: ['Chill', 'Epic', 'Urban', 'Aero', 'Pixel', 'Nova', 'Retro'],
+                suffixes: ['Vibe', 'Runner', 'Drifter', 'Echo', 'Flix', 'Spark', 'Cloud']
+            }
+        };
+
+        // --- INICIALIZACIÓN Y PERSISTENCIA ---
+        window.onload = function() {
+            loadFromStorage();
+            renderShop();
+            ensureDaily();
+            updateUI();
+            renderSavedNicks();
+            renderStory();
+            renderRecords();
+            renderDaily();
+            setInterval(renderDaily, 60000); // detecta el cambio de día con la página abierta
+        };
+
+        function saveToStorage() {
+            localStorage.setItem('nexus_zone_state_v3', JSON.stringify(state));
+        }
+
+        function loadFromStorage() {
+            let saved = localStorage.getItem('nexus_zone_state_v3');
+            if(saved) {
+                try {
+                    let parsed = JSON.parse(saved);
+                    state.score = parsed.score || 0;
+                    state.highScore = parsed.highScore || 0;
+                    state.clickCount = parsed.clickCount || 0;
+                    state.inventory = parsed.inventory || [];
+                    state.unlockedAchievements = parsed.unlockedAchievements || [];
+                    state.savedNicks = parsed.savedNicks || [];
+                    state.storyScene = parsed.storyScene || 'mon_start';
+                    state.storyE = typeof parsed.storyE === 'number' ? parsed.storyE : 70;
+                    state.storyR = typeof parsed.storyR === 'number' ? parsed.storyR : 70;
+                    state.storySnap = parsed.storySnap || { scene: state.storyScene, e: state.storyE, r: state.storyR };
+                    state.records = (parsed.records && typeof parsed.records === 'object') ? parsed.records : {};
+                    state.streaks = Object.assign({ ttt: 0, rps: 0 }, (parsed.streaks && typeof parsed.streaks === 'object') ? parsed.streaks : {});
+                    state.gameLevels = Object.assign({ simon: 1, race: 1, ttt: 1, guess: 1, rps: 1, clicker: 1 }, (parsed.gameLevels && typeof parsed.gameLevels === 'object') ? parsed.gameLevels : {});
+                    state.gameXP = Object.assign({ simon: 0, race: 0, ttt: 0, guess: 0, rps: 0, clicker: 0 }, (parsed.gameXP && typeof parsed.gameXP === 'object') ? parsed.gameXP : {});
+                    state.daily = (parsed.daily && typeof parsed.daily === 'object') ? parsed.daily : null;
+                } catch(e) {
+                    console.error("Error al cargar datos guardados:", e);
+                }
+            }
+        }
+
+        function resetAllProgress() {
+            if(confirm("¿Seguro que quieres borrar todos tus puntos, logros, récords, retos diarios, nicks y compras de la tienda?")) {
+                localStorage.removeItem('nexus_zone_state_v3');
+                state = freshState();
+                guessAttempts = 0; clickTimes = []; bestBurst = 0;
+                ensureDaily();
+                updateUI();
+                renderGameLevels();
+                renderSavedNicks();
+                renderRecords();
+                renderDaily();
+                resetTTT();
+                storyLastDelta = '';
+                renderStory();
+                document.getElementById('click-counter').innerText = 0;
+                const copyNickBtn = document.getElementById('copy-nick-btn');
+                if(copyNickBtn) copyNickBtn.disabled = true;
+                const saveNickBtn = document.getElementById('save-nick-btn');
+                if(saveNickBtn) saveNickBtn.disabled = true;
+                showToast("🔄 Sistema Reiniciado", "Todo tu progreso ha vuelto a cero.");
+            }
+        }
+
+        function updateUI() {
+            document.getElementById('global-score').innerText = state.score;
+            document.getElementById('high-score').innerText = state.highScore;
+            renderGameLevels();
+
+            // Rango según tu máximo de puntos
+            const rank = rankFor(state.highScore), nxt = nextRank(state.highScore);
+            document.getElementById('rank-val').innerText = rank.name;
+            document.getElementById('rank-lbl').innerText = 'Rango' + (hasItem(4) ? ' certificado 📜' : '') +
+                (nxt ? ` · faltan ${nxt.min - state.highScore} pts` : ' · máximo');
+
+            // Botones de la tienda
+            SHOP_ITEMS.forEach(item => {
+                const btn = document.getElementById(`buy-item-${item.id}`);
+                const box = document.getElementById(`shop-item-${item.id}`);
+                if(!btn) return;
+                const owned = hasItem(item.id);
+                btn.disabled = owned;
+                btn.innerText = owned ? "¡Adquirido!" : `Comprar (${item.price} pts)`;
+                if(box) {
+                    box.classList.toggle('owned', owned);
+                    box.classList.toggle('cant', !owned && state.score < item.price);
+                }
+            });
+            const countEl = document.getElementById('shop-count');
+            if(countEl) countEl.innerText = `${state.inventory.length} / ${SHOP_ITEMS.length} mejoras`;
+
+            // Mejoras activas en la tarjeta de cada juego
+            PERK_GAMES.forEach(g => {
+                const el = document.getElementById(`perks-${g}`);
+                if(!el) return;
+                el.innerHTML = SHOP_ITEMS.filter(i => i.game === g && hasItem(i.id))
+                    .map(i => `<span class="badge">${i.tag}</span>`).join('');
+            });
+
+            // Valor del clic según la suscripción VIP
+            const clickBtn = document.getElementById('click-btn');
+            if(clickBtn) clickBtn.innerText = `HACER CLIC EXISTENCIAL (+${hasItem(2) ? 2 : 1} pt)`;
+
+            // Medallas de logros
+            document.querySelectorAll('.achievement-badge').forEach(b => {
+                b.classList.toggle('unlocked', state.unlockedAchievements.includes(b.id));
+            });
+        }
+
+        // opts.raw = no aplicar el Interés Compuesto ni contar para el reto diario (recompensas internas)
+
+        // --- NIVELES INDIVIDUALES DE MINIJUEGOS ---
+        const GAME_LEVEL_DEFS = {
+            simon:   { name: 'Simón Dice', icon: '🧠' },
+            race:    { name: 'Carrera Twingo', icon: '🏎️' },
+            ttt:     { name: 'Ta-Te-Ti', icon: '❌' },
+            guess:   { name: 'Psíquico', icon: '🔮' },
+            rps:     { name: 'Piedra, Papel o Tijera', icon: '🃏' },
+            clicker: { name: 'Clicker', icon: '🖱️' }
+        };
+        const GAME_LEVEL_MAX = 20;
+
+        function gameLevelXPNeeded(level) {
+            return 100 + Math.max(0, level - 1) * 35;
+        }
+
+        function renderGameLevels() {
+            Object.keys(GAME_LEVEL_DEFS).forEach(id => {
+                const levelEl = document.getElementById(`level-${id}`);
+                const xpEl = document.getElementById(`xp-${id}`);
+                if(!levelEl || !xpEl) return;
+                const level = Math.max(1, Math.min(GAME_LEVEL_MAX, state.gameLevels[id] || 1));
+                const xp = Math.max(0, state.gameXP[id] || 0);
+                if(level >= GAME_LEVEL_MAX) {
+                    levelEl.firstChild.textContent = `🎮 Nv. ${level} `;
+                    xpEl.innerText = 'MÁXIMO';
+                } else {
+                    levelEl.firstChild.textContent = `🎮 Nv. ${level} `;
+                    xpEl.innerText = `${xp}/${gameLevelXPNeeded(level)} XP`;
+                }
+            });
+        }
+
+        function addGameXP(id, amount, reason) {
+            if(!GAME_LEVEL_DEFS[id] || !Number.isFinite(amount) || amount <= 0) return;
+            let level = Math.max(1, Math.min(GAME_LEVEL_MAX, state.gameLevels[id] || 1));
+            let xp = Math.max(0, state.gameXP[id] || 0);
+            if(level >= GAME_LEVEL_MAX) return;
+
+            xp += amount;
+            let leveled = false;
+            while(level < GAME_LEVEL_MAX && xp >= gameLevelXPNeeded(level)) {
+                xp -= gameLevelXPNeeded(level);
+                level++;
+                leveled = true;
+            }
+            if(level >= GAME_LEVEL_MAX) xp = 0;
+
+            state.gameLevels[id] = level;
+            state.gameXP[id] = xp;
+            saveToStorage();
+            renderGameLevels();
+
+            if(leveled) {
+                const def = GAME_LEVEL_DEFS[id];
+                showToast(`⬆️ ¡${def.icon} ${def.name} subió de nivel!`, `Ahora estás en el nivel ${level}${reason ? ` · ${reason}` : ''}`);
+                addPoints(15, { raw: true });
+            }
+        }
+
+        function gameLevel(id) {
+            return Math.max(1, Math.min(GAME_LEVEL_MAX, state.gameLevels[id] || 1));
+        }
+
+        function addPoints(amount, opts) {
+            opts = opts || {};
+            if(amount >= 10 && !opts.raw && hasItem(9)) amount = Math.round(amount * 1.2);
+
+            state.score += amount;
+            if(state.score < 0) state.score = 0;
+            if(state.score > state.highScore) {
+                state.highScore = state.score;
+            }
+
+            // Verificar Logro Magnate
+            if(state.score >= 300) {
+                unlockAchievement('ach-magnate');
+            }
+
+            updateUI();
+            saveToStorage();
+            if(amount > 0 && !opts.raw) dailyReport('points', amount);
+        }
+
+        function unlockAchievement(id) {
+            if(!state.unlockedAchievements.includes(id)) {
+                state.unlockedAchievements.push(id);
+                updateUI();
+                saveToStorage();
+                
+                let name = document.querySelector(`#${id} .ach-name`).innerText;
+                showToast("🏆 ¡LOGRO DESBLOQUEADO!", name);
+            }
+        }
+
+        function showToast(title, msg) {
+            let container = document.getElementById('toast-area');
+            let toast = document.createElement('div');
+            toast.className = 'toast';
+            toast.innerHTML = `<div><strong>${title}</strong><br><span style="font-size:0.85rem;color:var(--text-muted);">${msg}</span></div>`;
+            container.appendChild(toast);
+
+            setTimeout(() => {
+                toast.classList.add('fade-out');
+                setTimeout(() => { toast.remove(); }, 300);
+            }, 4000);
+        }
+
+        // --- LÓGICA DE TIENDA ---
+        function buyItem(id) {
+            const item = SHOP_ITEMS.find(i => i.id === id);
+            if(!item || hasItem(id)) return;
+            if(state.score >= item.price) {
+                addPoints(-item.price, { raw: true });
+                state.inventory.push(id);
+                updateUI();
+                saveToStorage();
+                showToast("🛒 Compra Exitosa", `${item.name}: ${item.desc}`);
+                unlockAchievement('ach-shop');
+            } else {
+                showToast("💸 Fondos insuficientes", `Te faltan ${item.price - state.score} puntos de orgullo.`);
+            }
+        }
+
+        // --- GENERADOR DE NICKS CON PERSISTENCIA ---
+        function generateNick() {
+            let theme = document.getElementById('nick-theme').value;
+            let comp = nickComponents[theme];
+            
+            let pre = comp.prefixes[Math.floor(Math.random() * comp.prefixes.length)];
+            let suf = comp.suffixes[Math.floor(Math.random() * comp.suffixes.length)];
+            let num = Math.floor(Math.random() * 90) + 10; // Número limpio de dos dígitos
+            
+            let formats = [
+                `${pre}${suf}${num}`,
+                `${pre}_${suf}`,
+                `${pre}${suf}`
+            ];
+            
+            let result = formats[Math.floor(Math.random() * formats.length)];
+            let input = document.getElementById('generated-nick');
+            input.value = result;
+            
+            document.getElementById('save-nick-btn').disabled = false;
+            document.getElementById('copy-nick-btn').disabled = false;
+            addPoints(5);
+            dailyReport('nick', 1);
+        }
+
+        async function copyCurrentNick() {
+            const input = document.getElementById('generated-nick');
+            const nick = input.value.trim();
+            if(!nick) return;
+
+            try {
+                await navigator.clipboard.writeText(nick);
+                showToast("📋 Nick copiado", `"${nick}" está en tu portapapeles.`);
+            } catch(e) {
+                input.select();
+                input.setSelectionRange(0, input.value.length);
+                try {
+                    document.execCommand('copy');
+                    showToast("📋 Nick copiado", `"${nick}" está en tu portapapeles.`);
+                } catch(err) {
+                    showToast("⚠️ No se pudo copiar", "Selecciona el nick y cópialo manualmente.");
+                }
+            }
+        }
+
+        function saveCurrentNick() {
+            let nick = document.getElementById('generated-nick').value;
+            if(nick && !state.savedNicks.includes(nick)) {
+                state.savedNicks.push(nick);
+                saveToStorage();
+                renderSavedNicks();
+                showToast("⭐ Nick Guardado", `"${nick}" se guardó en tus favoritos.`);
+                document.getElementById('save-nick-btn').disabled = true;
+            }
+        }
+
+        function deleteNick(index) {
+            state.savedNicks.splice(index, 1);
+            saveToStorage();
+            renderSavedNicks();
+        }
+
+        function renderSavedNicks() {
+            let container = document.getElementById('fav-nicks-container');
+            if(state.savedNicks.length === 0) {
+                container.innerHTML = `<div style="color:var(--text-muted); font-size:0.8rem; text-align:center;">No tienes nicks favoritos guardados.</div>`;
+                return;
+            }
+            
+            container.innerHTML = `<div style="font-size:0.8rem; color:var(--accent-neon); margin-bottom:6px; font-weight:bold;">📋 Tus Nicks Favoritos:</div>`;
+            state.savedNicks.forEach((nick, idx) => {
+                let div = document.createElement('div');
+                div.className = 'fav-nick-item';
+                div.innerHTML = `<span>${nick}</span><button class="delete-nick-btn" onclick="deleteNick(${idx})">❌</button>`;
+                container.appendChild(div);
+            });
+        }
+
+        // --- MINIJUEGO: SIMÓN DICE ---
+        let simonSequence = [];
+        let playerSequence = [];
+        let simonRound = 0;
+        let simonIsPlaying = false;
+        let simonShield = false; // Amuleto: perdona un error por partida
+        const colors = ['green', 'red', 'yellow', 'blue'];
+
+        function startSimon() {
+            simonSequence = [];
+            simonRound = 0;
+            simonShield = hasItem(5);
+            document.getElementById('simon-log').innerText = simonShield
+                ? "Simón: Memoriza el patrón inicial... (🧿 Amuleto listo: perdona 1 error)"
+                : "Simón: Memoriza el patrón inicial...";
+            nextSimonRound();
+        }
+
+        function nextSimonRound() {
+            playerSequence = [];
+            simonRound++;
+            document.getElementById('simon-status').innerText = `Ronda Actual: ${simonRound}`;
+            
+            if(simonRound >= 4) {
+                unlockAchievement('ach-simon');
+            }
+            dailyReport('simon_round', simonRound);
+
+            simonSequence.push(colors[Math.floor(Math.random() * colors.length)]);
+            playSimonSequence();
+        }
+
+        function playSimonSequence() {
+            simonIsPlaying = true;
+            let i = 0;
+            let interval = setInterval(() => {
+                flashSimonBtn(simonSequence[i]);
+                i++;
+                if(i >= simonSequence.length) {
+                    clearInterval(interval);
+                    simonIsPlaying = false;
+                    document.getElementById('simon-log').innerText = "Simón: ¡Tu turno! Replica la secuencia.";
+                }
+            }, Math.max(300, 600 - (gameLevel('simon') - 1) * 15));
+        }
+
+        function flashSimonBtn(color) {
+            let btn = document.getElementById(`simon-${color}`);
+            if(btn) {
+                btn.classList.add('active');
+                setTimeout(() => btn.classList.remove('active'), 350);
+            }
+        }
+
+        function simonClick(color) {
+            if(simonIsPlaying || simonSequence.length === 0) return;
+            
+            flashSimonBtn(color);
+            playerSequence.push(color);
+            
+            let currentCheckIdx = playerSequence.length - 1;
+            
+            if(playerSequence[currentCheckIdx] !== simonSequence[currentCheckIdx]) {
+                if(simonShield) {
+                    simonShield = false;
+                    simonIsPlaying = true;
+                    playerSequence = [];
+                    document.getElementById('simon-log').innerText = "🧿 ¡El Amuleto absorbe tu error! Mira la secuencia otra vez.";
+                    setTimeout(playSimonSequence, 800);
+                    return;
+                }
+                document.getElementById('simon-log').innerText = `Simón: ¡Error catastrófico en ronda ${simonRound}! Tu cerebro claudicó.`;
+                addPoints(-15);
+                if(simonRound - 1 > 0) submitRecord('simon', simonRound - 1);
+                simonSequence = [];
+                return;
+            }
+
+            if(playerSequence.length === simonSequence.length) {
+                document.getElementById('simon-log').innerText = `Simón: Ronda ${simonRound} superada con éxito intelectual.`;
+                addPoints(25);
+                addGameXP('simon', 25, `Ronda ${simonRound}`);
+                setTimeout(nextSimonRound, Math.max(650, 1000 - (gameLevel('simon') - 1) * 15));
+            }
+        }
+
+
+        // --- MINIJUEGO: CARRERA TIPO RELOJ INFANTIL ---
+        let raceRunning = false;
+        let raceInterval = null;
+        let raceDistance = 0;
+        let rivalDistance = 0;
+        let raceLane = 1;
+        let raceCoins = 0;
+        let raceLives = 3;
+        let raceChaos = 0;
+        let raceEventCooldown = 0;
+
+        function raceUnfairEvent() {
+            if(!raceRunning || raceEventCooldown > 0) return;
+            raceEventCooldown = 45;
+            const banner = document.getElementById('race-chaos-banner');
+            const events = [
+                ["📢 ¡REVISIÓN TÉCNICA! La bicicleta pasa sin inspección.", 3, 0],
+                ["🧑‍⚖️ El comisario dice que eso fue 'una línea de carrera'.", 2, 0],
+                ["🚧 ¡BACHE! Por alguna razón aparece justo delante del Twingo.", 0, -3],
+                ["🚀 La bicicleta encontró un turbo sospechosamente legal.", 5, 0],
+                ["🪙 ¡Premio de consolación! Aparece una moneda.", 0, 1],
+                ["📻 Dirección de carrera: 'Todo está perfectamente normal'.", 0, 0]
+            ];
+            const e=events[Math.floor(Math.random()*events.length)];
+            rivalDistance+=e[1];
+            raceDistance+=e[2];
+            raceChaos=Math.min(100,raceChaos+7);
+            document.getElementById('race-chaos').innerText=raceChaos+'%';
+            banner.innerText=e[0];
+            setTimeout(()=>{if(raceRunning) banner.innerText="⚖️ Comisarios: aparentemente imparciales...";},1400);
+        }
+
+        function resetRaceVisuals() {
+            raceDistance = 0; rivalDistance = 0; raceLane = 1;
+            raceCoins = 0; raceLives = 3; raceChaos = 0; raceEventCooldown = 0;
+            const car = document.getElementById('car-player');
+            const rival = document.getElementById('car-rival');
+            if(car) { car.style.left='50%'; car.style.bottom='8%'; }
+            if(rival) { rival.style.left='50%'; rival.style.bottom='78%'; }
+            document.querySelectorAll('.obstacle,.coin').forEach(el => el.style.display='');
+            document.getElementById('race-distance').innerText='0%';
+            document.getElementById('race-rival').innerText='0%';
+            document.getElementById('race-coins').innerText='0';
+            document.getElementById('race-lives').innerText='3';
+        }
+
+        function moveTwingo(direction) {
+            if(!raceRunning) return;
+            raceLane += direction;
+            if(raceLane < 0) raceLane = 0;
+            if(raceLane > 2) raceLane = 2;
+            document.getElementById('car-player').style.left =
+                ['25%','50%','75%'][raceLane];
+        }
+
+        function collectRaceCoin(coin) {
+            if(coin.style.display === 'none') return;
+            coin.style.display='none';
+            raceCoins++;
+            document.getElementById('race-coins').innerText=raceCoins;
+            addPoints(5);
+        }
+
+        function hitRaceObstacle(obstacle) {
+            if(obstacle.style.display === 'none') return;
+            obstacle.style.display='none';
+            raceLives--;
+            document.getElementById('race-lives').innerText=raceLives;
+            document.getElementById('race-log').innerText =
+                raceLives > 0 ? "💥 ¡PUM! La bicicleta con cohete sigue adelante..." :
+                "💥 ¡Sin corazones! La bicicleta con cohete te ganó.";
+            if(raceLives <= 0) finishRace(false);
+        }
+
+        function updateRaceObjects() {
+            const car=document.getElementById('car-player');
+            if(!car) return;
+            const cr=car.getBoundingClientRect();
+            document.querySelectorAll('.obstacle,.coin').forEach(el=>{
+                if(el.style.display==='none') return;
+                const r=el.getBoundingClientRect();
+                const verticalHit=Math.abs((r.top+r.height/2)-(cr.top+cr.height/2))<34;
+                const horizontalHit=Math.abs((r.left+r.width/2)-(cr.left+cr.width/2))<42;
+                if(verticalHit && horizontalHit) {
+                    if(el.classList.contains('coin')) collectRaceCoin(el);
+                    else hitRaceObstacle(el);
+                }
+            });
+        }
+
+        function finishRace(playerWon) {
+            if(!raceRunning) return;
+            raceRunning=false;
+            clearInterval(raceInterval);
+            document.getElementById('race-start').disabled=false;
+            document.getElementById('race-left').disabled=true;
+            document.getElementById('race-right').disabled=true;
+            document.getElementById('race-accelerate').disabled=true;
+
+            if(playerWon) {
+                document.getElementById('race-log').innerText =
+                    `🏁 ¡GANASTE! El Twingo llegó antes que la bicicleta con cohete. 🪙 +${raceCoins}`;
+                addPoints(50 + raceCoins*2);
+                addGameXP('race', 45 + raceCoins * 5, 'Victoria');
+                unlockAchievement('ach-race');
+            } else {
+                document.getElementById('race-log').innerText =
+                    "🚀 ¡La bicicleta con cohete ganó! ¡Esquiva mejor y vuelve a intentarlo!";
+                addPoints(-20);
+                addGameXP('race', 15, 'Carrera completada');
+            }
+        }
+
+        function startRace() {
+            if(raceRunning) return;
+            resetRaceVisuals();
+            raceRunning=true;
+            document.getElementById('race-start').disabled=true;
+            document.getElementById('race-left').disabled=false;
+            document.getElementById('race-right').disabled=false;
+            document.getElementById('race-accelerate').disabled=false;
+            document.getElementById('race-log').innerText =
+                "🟢 ¡SALIDA! ¡Gánale a la bicicleta con cohete! 🚀";
+
+            [
+                ['obstacle-1',72,25],['obstacle-2',54,70],
+                ['obstacle-3',34,45],['obstacle-4',16,78]
+            ].forEach(([id,top,left])=>{
+                const el=document.getElementById(id);
+                el.style.top=top+'%'; el.style.left=left+'%'; el.style.display='';
+            });
+            [
+                ['coin-1',62,50],['coin-2',42,25],['coin-3',23,70]
+            ].forEach(([id,top,left])=>{
+                const el=document.getElementById(id);
+                el.style.top=top+'%'; el.style.left=left+'%'; el.style.display='';
+            });
+
+            raceInterval=setInterval(()=>{
+                if(!raceRunning) return;
+                if(raceEventCooldown>0) raceEventCooldown--;
+                if(Math.random()<0.018) raceUnfairEvent();
+                const raceLv = gameLevel('race');
+                raceDistance += 1.25 + Math.min(0.35, (raceLv - 1) * 0.02);
+                rivalDistance += (1.05 + Math.min(0.35, (raceLv - 1) * 0.025)) + Math.random() * (0.45 + Math.min(0.25, (raceLv - 1) * 0.015));
+
+                document.getElementById('race-distance').innerText=Math.min(100,Math.floor(raceDistance))+'%';
+                document.getElementById('race-rival').innerText=Math.min(100,Math.floor(rivalDistance))+'%';
+
+                document.getElementById('car-player').style.bottom=(8+Math.min(82,raceDistance*.82))+'%';
+                document.getElementById('car-rival').style.bottom=(8+Math.min(82,rivalDistance*.82))+'%';
+
+                document.querySelectorAll('.obstacle,.coin').forEach(el=>{
+                    if(el.style.display==='none') return;
+                    let top=parseFloat(el.style.top||'0') + (1.2 + Math.min(0.8, (gameLevel('race') - 1) * 0.04));
+                    if(top>100) el.style.display='none';
+                    else el.style.top=top+'%';
+                });
+
+                updateRaceObjects();
+
+                if(raceDistance>=100 || rivalDistance>=100)
+                    finishRace(raceDistance>=100 && raceDistance>=rivalDistance);
+            },90);
+        }
+
+        function accelerateRace() {
+            if(!raceRunning) return;
+            raceDistance += 3.4;
+            document.getElementById('race-log').innerText =
+                "⚡ ¡TURBO! El Twingo adelanta a la bicicleta con cohete.";
+        }
+
+        // --- MINIJUEGO: TA-TE-TI TRAMPOSO ---
+        let tttBoard = Array(9).fill(null);
+        let tttActive = true;
+
+        function tttPlayerMove(idx) {
+            if(!tttActive || tttBoard[idx] !== null) return;
+            
+            tttBoard[idx] = 'X';
+            document.getElementsByClassName('ttt-cell')[idx].innerText = 'X';
+            
+            if(checkTTTWinner('X')) {
+                document.getElementById('ttt-log').innerText = "Árbitro: Increíble. Hackeaste el universo y ganaste.";
+                addPoints(30);
+                addGameXP('ttt', 45, 'Victoria');
+                streakWin('ttt');
+                dailyReport('ttt_win', 1);
+                tttActive = false;
+                return;
+            }
+
+            if(!tttBoard.includes(null)) {
+                document.getElementById('ttt-log').innerText = "Árbitro: Empate técnico de improductividad.";
+                tttActive = false;
+                return;
+            }
+
+            // Turno CPU con trampa incorporada
+            setTimeout(tttCPUMove, 400);
+        }
+
+        function tttCPUMove() {
+            if(!tttActive) return;
+
+            let log = document.getElementById('ttt-log');
+            let emptyCells = tttBoard.map((val, idx) => val === null ? idx : null).filter(val => val !== null);
+            
+            // Condición de Trampa: Si quedan más de 2 espacios vacíos y la IA decide hacer trampa (50% de probabilidad)
+            if(emptyCells.length >= 2 && Math.random() < (hasItem(7) ? 0.15 : Math.max(0.18, 0.5 - (gameLevel('ttt') - 1) * 0.012))) {
+                log.innerText = "⚠️ [SISTEMA]: Error de Red detectado. Rebalanceando celdas de forma unilateral...";
+                unlockAchievement('ach-ttt');
+                
+                // Hace dos movimientos simultáneos
+                for(let i=0; i<2; i++) {
+                    if(emptyCells.length > 0) {
+                        let pick = emptyCells.splice(Math.floor(Math.random() * emptyCells.length), 1)[0];
+                        tttBoard[pick] = 'O';
+                        document.getElementsByClassName('ttt-cell')[pick].innerText = 'O';
+                    }
+                }
+            } else {
+                // Movimiento normal: a partir de ciertos niveles la IA empieza a jugar mejor.
+                let pick = emptyCells[Math.floor(Math.random() * emptyCells.length)];
+                const tttLv = gameLevel('ttt');
+
+                if(tttLv >= 3) {
+                    const winningMove = emptyCells.find(i => {
+                        tttBoard[i] = 'O';
+                        const win = checkTTTWinner('O');
+                        tttBoard[i] = null;
+                        return win;
+                    });
+                    if(winningMove !== undefined) pick = winningMove;
+                }
+                if(tttLv >= 5 && pick === undefined) {
+                    const blockingMove = emptyCells.find(i => {
+                        tttBoard[i] = 'X';
+                        const win = checkTTTWinner('X');
+                        tttBoard[i] = null;
+                        return win;
+                    });
+                    if(blockingMove !== undefined) pick = blockingMove;
+                }
+                if(tttLv >= 7 && [4,0,2,6,8].some(i => emptyCells.includes(i))) {
+                    const preferred = [4,0,2,6,8].filter(i => emptyCells.includes(i));
+                    pick = preferred[Math.floor(Math.random() * preferred.length)];
+                }
+                tttBoard[pick] = 'O';
+                document.getElementsByClassName('ttt-cell')[pick].innerText = 'O';
+                log.innerText = "IA: Movimiento realizado dentro de los parámetros legales establecidos.";
+            }
+
+            if(checkTTTWinner('O')) {
+                log.innerText = "IA: Victoria perfecta del silicio sobre el carbono. Pierdes.";
+                addPoints(-15);
+                addGameXP('ttt', 12, 'Partida completada');
+                streakEnd('ttt');
+                tttActive = false;
+            }
+        }
+
+        function checkTTTWinner(player) {
+            const wins = [
+                [0,1,2], [3,4,5], [6,7,8],
+                [0,3,6], [1,4,7], [2,5,8],
+                [0,4,8], [2,4,6]
+            ];
+            return wins.some(comb => comb.every(idx => tttBoard[idx] === player));
+        }
+
+        function resetTTT() {
+            tttBoard = Array(9).fill(null);
+            tttActive = true;
+            document.getElementById('ttt-log').innerText = "Árbitro: Tablero purificado. Juegas de nuevo.";
+            let cells = document.getElementsByClassName('ttt-cell');
+            for(let i=0; i<cells.length; i++) cells[i].innerText = '';
+        }
+
+        // --- MINIJUEGO: EL PSÍQUICO FRUSTRADO ---
+        let secretNumber = Math.floor(Math.random() * guessMaxNumber()) + 1;
+        let guessAttempts = 0;
+
+        function guessMaxNumber() {
+            return Math.min(50, 10 + (gameLevel('guess') - 1) * 2);
+        }
+
+        function checkGuess() {
+            let input = document.getElementById('guess-input');
+            let val = parseInt(input.value);
+            let log = document.getElementById('guess-log');
+
+            if(isNaN(val) || val < 1 || val > guessMaxNumber()) {
+                log.innerText = `Oráculo: Introduce un número válido entre 1 y ${guessMaxNumber()}, novato.`;
+                return;
+            }
+
+            guessAttempts++;
+
+            // Trampa de la IA: Si estás a una distancia de 1, cambia el número con un 60% de probabilidad (la Bola de Cristal la evita)
+            if(!hasItem(6) && Math.abs(val - secretNumber) === 1 && Math.random() < 0.6) {
+                secretNumber = Math.floor(Math.random() * 10) + 1;
+                log.innerText = "🔮 Oráculo: Estaba leyendo tu mente... así que alteré la realidad. ¡Fracasaste!";
+                addPoints(-10);
+                input.value = '';
+                return;
+            }
+
+            if(val === secretNumber) {
+                log.innerText = `🔮 Oráculo: ¡Milagro psíquico! El número era el ${secretNumber}. (${guessAttempts} ${guessAttempts === 1 ? 'intento' : 'intentos'})`;
+                addPoints(30);
+                addGameXP('guess', Math.max(20, 55 - (guessAttempts - 1) * 5), `Acierto en ${guessAttempts} intento(s)`);
+                const tries = guessAttempts;
+                guessAttempts = 0;
+                submitRecord('guess', tries);
+                if(tries <= 4) dailyReport('guess_fast', 1);
+                secretNumber = Math.floor(Math.random() * guessMaxNumber()) + 1; // reset
+            } else {
+                log.innerText = val > secretNumber ? "🔮 Oráculo: Tu número es demasiado elevado para mi plano astral." : "🔮 Oráculo: Tu estimación se encuentra por debajo de mis expectativas místicas.";
+                addPoints(hasItem(6) ? -2 : -5);
+            }
+            input.value = '';
+        }
+
+        // --- MINIJUEGO: PIEDRA, PAPEL O TIJERA ---
+        function playRPS(playerChoice) {
+            const options = ['Piedra', 'Papel', 'Tijera'];
+            const beats = { Piedra: 'Tijera', Papel: 'Piedra', Tijera: 'Papel' };
+            let cpuChoice = options[Math.floor(Math.random() * 3)];
+            const rpsLv = gameLevel('rps');
+            // Desde niveles altos el bot lee un poco más tu patrón, sin dejar de ser aleatorio.
+            if(rpsLv >= 5 && Math.random() < Math.min(0.18, (rpsLv - 4) * 0.02)) {
+                const predicted = playerChoice === 'Piedra' ? 'Piedra' : playerChoice === 'Papel' ? 'Papel' : 'Tijera';
+                const counter = { Piedra: 'Papel', Papel: 'Tijera', Tijera: 'Piedra' };
+                cpuChoice = counter[predicted];
+            }
+            let log = document.getElementById('rps-log');
+
+            if(playerChoice === cpuChoice) {
+                log.innerText = `Empate táctico. Ambos lanzaron ${playerChoice}. La IA bosteza discretamente.`;
+                addGameXP('rps', 10, 'Ronda jugada');
+            } else if(beats[playerChoice] === cpuChoice) {
+                log.innerText = `¡Victoria! Tu ${playerChoice} trituró su ${cpuChoice}. El bot alega lag del servidor.`;
+                addPoints(20);
+                addGameXP('rps', 35, 'Victoria');
+                const streak = streakWin('rps');
+                dailyReport('rps_streak', streak);
+            } else if(hasItem(8) && Math.random() < 0.35) {
+                log.innerText = `🎲 Tus Dados Cargados desvían su ${cpuChoice}: empate forzado. El bot exige una revisión.`;
+                addGameXP('rps', 12, 'Ronda jugada');
+            } else {
+                log.innerText = `Derrota. Su ${cpuChoice} anuló tu ${playerChoice}. La IA se burla de tus ancestros.`;
+                addPoints(-10);
+                addGameXP('rps', 8, 'Ronda jugada');
+                streakEnd('rps');
+            }
+        }
+
+        // --- MINIJUEGO: CONTADOR EXISTENCIAL ---
+        let clickTimes = [];
+        let bestBurst = 0;
+        let clickRecordTimer = null;
+
+        function processClick() {
+            state.clickCount++;
+            let counter = document.getElementById('click-counter');
+            let log = document.getElementById('click-log');
+            counter.innerText = state.clickCount;
+
+            addPoints(hasItem(2) ? 2 : 1);
+            dailyReport('click', 1);
+
+            // Récord: más clics en una ventana de 10 segundos (se registra al parar de clicar)
+            const now = Date.now();
+            clickTimes.push(now);
+            while(clickTimes.length && now - clickTimes[0] > 10000) clickTimes.shift();
+            if(clickTimes.length > bestBurst) bestBurst = clickTimes.length;
+            clearTimeout(clickRecordTimer);
+            clickRecordTimer = setTimeout(() => { submitRecord('clicker', bestBurst); bestBurst = 0; }, 1500);
+
+            if(state.clickCount >= 15) {
+                unlockAchievement('ach-clicker');
+            }
+            if(state.clickCount % 10 === 0) {
+                addGameXP('clicker', 20, `${state.clickCount} clics totales`);
+            }
+
+            // Cambiar set de insultos basados en la suscripción VIP de la tienda
+            if(state.inventory.includes(2)) {
+                const vipInsults = [
+                    "Sinergia de clics ejecutada con métricas de bajo valor.",
+                    "Su solicitud de procrastinación corporativa ha sido registrada en el sistema.",
+                    "Agradecemos su valioso esfuerzo en devaluar sus horas de capital humano.",
+                    "Clic procesado. Nuestro departamento de recursos existenciales evaluará su caso."
+                ];
+                log.innerText = vipInsults[Math.floor(Math.random() * vipInsults.length)];
+            } else {
+                const normalInsults = [
+                    "Felicidades, acumulaste otro dígito totalmente vacío.",
+                    "El mouse está sufriendo más desgaste que tu carrera.",
+                    "¿De verdad crees que este clic llenará el vacío interior?",
+                    "Hacer clic no acelerará la llegada del viernes, ¿sabes?"
+                ];
+                log.innerText = normalInsults[Math.floor(Math.random() * normalInsults.length)];
+            }
+        }
+
+        // --- MINIJUEGO: ATRAPA AL POLÍTICO ---
+        function teleportPolitic() {
+            let btn = document.getElementById('politic-btn');
+            let area = document.getElementById('catch-area');
+            
+            let maxW = area.clientWidth - btn.clientWidth;
+            let maxH = area.clientHeight - btn.clientHeight;
+
+            let randX = Math.floor(Math.random() * maxW);
+            let randY = Math.floor(Math.random() * maxH);
+
+            btn.style.left = randX + 'px';
+            btn.style.top = randY + 'px';
+        }
+
+        // --- MINIJUEGO: SIMULADOR DE LA SEMANA LABORAL (modo difícil) ---
+        const STORY_START = 'mon_start';
+        const STORY_DAYS = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes'];
+        const STORY_BASE = 70;          // Energía y reputación iniciales
+        const STORY_RETRY_COST = 10;    // Energía que cuesta reintentar un momento fallido
+        let storyLastDelta = '';
+
+        // Cada opción: label, next, pts (puntos), e (energía), r (reputación)
+        // risk: { p, next, pts, e, r } = con probabilidad p la opción sale mal.
+        // snap: true = al llegar aquí se guarda un punto de reintento.
+        const storyScenes = {
+            // ---------- LUNES ----------
+            mon_start: { day: 'Lunes', snap: true,
+                text: "Suena tu alarma a las 6:00 AM. Se siente un frío polar en la habitación. Tu cuerpo pesa el doble de lo normal.",
+                options: [
+                    { label: "Dormir 5 minutos más (Peligro de coma laboral)", next: 'mon_fail', pts: -30, e: 10, r: -30 },
+                    { label: "Levantarse con falso optimismo de tiburón financiero", next: 'mon_coffee', pts: 15, e: -5 }
+                ] },
+            mon_fail: { day: 'Lunes', fail: true,
+                text: "❌ TRAGEDIA: Los 5 minutos se convirtieron en una siesta cuántica de 3 horas. Te despertaste con 14 llamadas perdidas de tu jefe. Tu reputación corporativa ha fallecido.",
+                options: [{ label: `Reintentar este momento (-${STORY_RETRY_COST} ⚡)`, retry: true }] },
+            mon_coffee: { day: 'Lunes',
+                text: "🌅 Te levantas de golpe. Al prepararte café, notas que no queda azúcar y la leche tiene grumos sospechosos. ¿Tomas el riesgo biológico o vas directo al transporte público?",
+                options: [
+                    { label: "Beber el café radioactivo por adicción extrema", next: 'mon_bath', pts: 40, e: -25 },
+                    { label: "Salir corriendo en ayunas hacia el colapso del metro", next: 'mon_metro', pts: 30, e: -10, r: 5 }
+                ] },
+            mon_bath: { day: 'Lunes',
+                text: "🤢 Mutación gástrica completada. Pasas la mañana encerrado en el baño de la oficina fingiendo que redactas un informe crítico en tu laptop. Éxito de supervivencia evasiva. (+40 pts)",
+                options: [{ label: "Salir del baño con cara de líder ➜", next: 'mon_boss' }] },
+            mon_metro: { day: 'Lunes',
+                text: "🚇 El vagón va tan lleno que ya no sabes si respiras tu aire o el del pasajero de al lado. Al menos el calor humano te quitó el frío polar. Llegas al escritorio exhausto pero a tiempo. (+30 pts)",
+                options: [{ label: "Sentarte en tu escritorio ➜", next: 'mon_boss' }] },
+            mon_boss: { day: 'Lunes', snap: true,
+                text: "👔 Tu jefe te intercepta junto a la impresora con una sonrisa que da miedo: '¿Tienes cinco minutos? Hay un proyecto nuevo, sin presupuesto, para ayer.'",
+                options: [
+                    { label: "Aceptar el proyecto extra con una sonrisa de rehén", next: 'mon_extra', pts: 25, e: -20, r: 20 },
+                    { label: "Decir que tienes una reunión importante (que no existe)", next: 'mon_lie', pts: -10, e: 5, r: -25 }
+                ] },
+            mon_extra: { day: 'Lunes',
+                text: "📎 Aceptas. Tu jefe asiente satisfecho y desaparece. Descubres que 'sin presupuesto' también significa 'sin ayuda, sin tiempo y sin café'. Pero tu reputación sube. (+25 pts)",
+                options: [{ label: "Irte a dormir y continuar al martes ➜", next: 'tue_start', e: 15 }] },
+            mon_lie: { day: 'Lunes',
+                text: "🕳️ Inventas una 'reunión de alineación estratégica'. Tu jefe pregunta con quién. Dices 'con el equipo de... alineación'. Te mira en silencio durante cuatro segundos. (-10 pts)",
+                options: [{ label: "Huir a casa y continuar al martes ➜", next: 'tue_start', e: 15 }] },
+
+            // ---------- MARTES ----------
+            tue_start: { day: 'Martes', snap: true,
+                text: "⏰ Martes, 9:00 AM. En la reunión semanal, tu jefe pregunta quién presentará el informe trimestral. Spoiler: no lo has empezado. Todos miran sus cuadernos con repentina devoción.",
+                options: [
+                    { label: "Ofrecerte voluntario e improvisar con puro carisma", next: 'tue_improv', pts: 35, e: -10, r: 15 },
+                    { label: "Fingir que se cayó tu Wi-Fi (en una sala con Wi-Fi para 40 personas)", next: 'tue_wifi', pts: -10, r: -20 }
+                ] },
+            tue_improv: { day: 'Martes',
+                text: "🎤 Hablas veinte minutos sobre 'sinergias disruptivas' y 'verticales de valor'. Nadie entendió nada, pero todos asintieron con fuerza. Tu jefe anota la palabra 'líder' junto a tu nombre. (+35 pts)",
+                options: [{ label: "Sobrevivir a la tarde ➜", next: 'tue_report' }] },
+            tue_wifi: { day: 'Martes',
+                text: "📶 Tu jefe te mira, mira el router de la pared y vuelve a mirarte. Te asigna el informe para hoy mismo y además te pide que 'revises tu conexión'. (-10 pts)",
+                options: [{ label: "Sobrevivir a la tarde ➜", next: 'tue_report' }] },
+            tue_report: { day: 'Martes', snap: true,
+                text: "🕕 Son las 6:00 PM y el informe sigue en blanco. Tienes dos caminos: quedarte hasta que se apague el edificio, o confiar el trabajo al becario, que parece amable y totalmente ajeno al peligro.",
+                options: [
+                    { label: "Quedarte hasta medianoche y hacerlo tú", next: 'tue_late', pts: 30, e: -30, r: 15 },
+                    { label: "Delegar en el becario (apuesta)", next: 'tue_intern_ok', pts: 25, r: 10,
+                      risk: { p: 0.5, next: 'tue_fail', pts: -25, e: -5, r: -35 } }
+                ] },
+            tue_late: { day: 'Martes',
+                text: "🌙 A las 11:47 PM el conserje te pregunta si vives ahí. Entregas un informe digno de una persona con sueño y sin esperanza. Tu jefe lo verá mañana. (+30 pts)",
+                options: [{ label: "Arrastrarte a casa y continuar al miércoles ➜", next: 'wed_start', e: 15 }] },
+            tue_intern_ok: { day: 'Martes',
+                text: "🧑‍🎓 Contra todo pronóstico, el becario entrega un informe con gráficos y colores. Te tienta pedirle que se encargue de todo para siempre. (+25 pts)",
+                options: [{ label: "Irte a casa feliz y continuar al miércoles ➜", next: 'wed_start', e: 15 }] },
+            tue_fail: { day: 'Martes', fail: true,
+                text: "🗑️ El becario guardó el informe en 'Escritorio/nuevo (3) FINAL final.docx' y luego lo eliminó 'para liberar espacio'. Tu jefe lo pide en una hora. (-25 pts)",
+                options: [{ label: `Reintentar este momento (-${STORY_RETRY_COST} ⚡)`, retry: true }] },
+
+            // ---------- MIÉRCOLES ----------
+            wed_start: { day: 'Miércoles', snap: true,
+                text: "🐪 Miércoles, oficialmente la mitad de la semana, también conocido como el desierto emocional. Llega la hora del almuerzo: un compañero te invita a un menú ejecutivo y tú tienes un sándwich de hace dos días en la nevera de la oficina.",
+                options: [
+                    { label: "Ir al almuerzo y socializar como una persona normal", next: 'wed_lunch', pts: 20, e: 10, r: 5 },
+                    { label: "Comerte el sándwich antiguo por ahorrar", next: 'wed_sandwich', pts: -10, e: -20, r: -15 }
+                ] },
+            wed_lunch: { day: 'Miércoles',
+                text: "🍛 El menú estaba excelente. Además, el compañero de contabilidad te susurra que a las 3 PM hay 'reestructuración de presupuesto'. No sabes qué significa, pero suena a problemas. (+20 pts)",
+                options: [{ label: "Ir a la reunión ➜", next: 'wed_meet' }] },
+            wed_sandwich: { day: 'Miércoles',
+                text: "🥪 El sándwich sobrevivió, tú casi no. Te quedas dormido sobre el teclado y envías al cliente un correo que dice únicamente 'ssssssssssss'. Nadie responde. Quizás pensaron que era código. (-10 pts)",
+                options: [{ label: "Ir a la reunión con mal aliento y peor cara ➜", next: 'wed_meet' }] },
+            wed_meet: { day: 'Miércoles', snap: true,
+                text: "📊 3:00 PM. El director financiero te pide justificar con datos el presupuesto de tu proyecto. Tienes unos números 'aproximados', una corazonada y una diapositiva con letra Comic Sans.",
+                options: [
+                    { label: "Inventar estadísticas con aplomo absoluto (apuesta)", next: 'wed_stats_ok', pts: 40, e: -10, r: 25,
+                      risk: { p: 0.5, next: 'wed_stats_fail', pts: -30, e: -10, r: -40 } },
+                    { label: "Pedir 24 horas para 'validar la información'", next: 'wed_wait', pts: 10, e: -10, r: 5 }
+                ] },
+            wed_stats_ok: { day: 'Miércoles',
+                text: "📈 Dices '87,3% de mejora interanual' con un temple de acero. Nadie pide la fuente. El director asiente y apunta algo. Has ganado, pero algo dentro de ti se quemó un poco. (+40 pts)",
+                options: [{ label: "Escapar de la sala y continuar al jueves ➜", next: 'thu_start', e: 15 }] },
+            wed_stats_fail: { day: 'Miércoles', fail: true,
+                text: "🔍 El director dice: '¿Fuente?'. Tú dices: 'Mi intuición'. Pasa un silencio tan largo que alguien tose por compasión. Te piden que repitas la presentación con datos reales. (-30 pts)",
+                options: [{ label: `Reintentar este momento (-${STORY_RETRY_COST} ⚡)`, retry: true }] },
+            wed_wait: { day: 'Miércoles',
+                text: "⏳ Pides tiempo para validar la información. El director dice 'muy responsable' y te da hasta el jueves a las 9 AM. No te lo creerás, pero ahora tienes que validarla de verdad. (+10 pts)",
+                options: [{ label: "Pasar la noche entre hojas de cálculo y continuar al jueves ➜", next: 'thu_start', e: 10 }] },
+
+            // ---------- JUEVES ----------
+            thu_start: { day: 'Jueves', snap: true,
+                text: "💥 Jueves, 11:00 AM. Se cae el servidor de toda la empresa. El departamento de TI estima que la solución tardará 'entre dos horas y el fin de los tiempos'. El silencio en la oficina es sospechosamente feliz.",
+                options: [
+                    { label: "Escaparte a la cafetería de la esquina 'hasta que vuelva el sistema'", next: 'thu_cafe', pts: -25, e: 10, r: -35 },
+                    { label: "Ofrecer ayuda a TI con tu vasto conocimiento técnico (sabes reiniciar cosas)", next: 'thu_help', pts: 45, e: -20, r: 20 }
+                ] },
+            thu_cafe: { day: 'Jueves', fail: true,
+                text: "☕ Tu escape es perfecto hasta que tu jefe entra a la misma cafetería con su laptop buscando Wi-Fi. Contacto visual. Silencio. Él pide un americano; tú pides disculpas. Tu reputación hace un ruido extraño. (-25 pts)",
+                options: [{ label: `Reintentar este momento (-${STORY_RETRY_COST} ⚡)`, retry: true }] },
+            thu_help: { day: 'Jueves',
+                text: "🛠️ Apagas el router. Cuentas hasta diez. Lo vuelves a encender. El servidor regresa a la vida y la oficina te aplaude como a un héroe de guerra. Nadie sabe qué hiciste, y tú no piensas explicarlo. (+45 pts)",
+                options: [{ label: "Almorzar como un héroe invisible ➜", next: 'thu_demo' }] },
+            thu_demo: { day: 'Jueves', snap: true,
+                text: "🚨 3:00 PM. Un cliente VIP aparece sin avisar para ver 'cómo va todo'. Tu producto funciona el 70% de las veces, y nunca sabes de qué 70%. Tu jefe te señala con la mirada.",
+                options: [
+                    { label: "Hacer una demo en vivo, sin probarla (apuesta)", next: 'thu_demo_ok', pts: 55, e: -15, r: 30,
+                      risk: { p: 0.55, next: 'thu_demo_crash', pts: -30, e: -10, r: -40 } },
+                    { label: "Mostrar capturas de pantalla 'por motivos de seguridad'", next: 'thu_shots', pts: 15, e: -10, r: 5 }
+                ] },
+            thu_demo_ok: { day: 'Jueves',
+                text: "✨ Todo funciona a la primera. Ni tú entiendes por qué. El cliente aplaude, tu jefe te mira con respeto y tú decides no volver a tocar nada nunca. (+55 pts)",
+                options: [{ label: "Salir sin mirar atrás y continuar al viernes ➜", next: 'fri_start', e: 10 }] },
+            thu_demo_crash: { day: 'Jueves', fail: true,
+                text: "💀 Al pulsar el primer botón, el sistema muestra un error con letras rojas que no habías visto jamás. El cliente pregunta '¿Eso es normal?'. Tu jefe respira por la nariz. (-30 pts)",
+                options: [{ label: `Reintentar este momento (-${STORY_RETRY_COST} ⚡)`, retry: true }] },
+            thu_shots: { day: 'Jueves',
+                text: "🖼️ Presentas capturas pulidas con una sonrisa profesional. El cliente pregunta si puede probarlo. Dices 'en la versión de producción'. Tu jefe aprieta el puño debajo de la mesa. Pero funcionó. (+15 pts)",
+                options: [{ label: "Respirar y continuar al viernes ➜", next: 'fri_start', e: 10 }] },
+
+            // ---------- VIERNES ----------
+            fri_start: { day: 'Viernes', snap: true,
+                text: "🎉 Viernes, 4:55 PM. Cinco minutos para la libertad. Tu jefe se acerca con una sonrisa peligrosa y te dice: 'Es algo rapidito para hoy'. Nunca, jamás, ha sido algo rapidito.",
+                options: [
+                    { label: "Terminar el informe a velocidad de hacker de película", next: 'fri_report', pts: 60, e: -30, r: 15 },
+                    { label: "Fingir que no escuchaste y caminar hacia el ascensor", next: 'fri_run', pts: 20, e: -10, r: -20 }
+                ] },
+            fri_report: { day: 'Viernes',
+                text: "⌨️ Escribes tan rápido que el teclado pide un descanso. Entregas el informe a las 5:59 PM con tres erratas y mucha dignidad. Tu jefe te da un pulgar arriba. (+60 pts)",
+                options: [{ label: "Recoger tus cosas ➜", next: 'fri_final' }] },
+            fri_run: { day: 'Viernes',
+                text: "🛗 Escapas por los pelos, pero el ascensor se detiene en el piso 3 y entra tu jefe. Pasan cuarenta minutos de 'algo rapidito' hablado en voz baja y con música de ascensor. (+20 pts)",
+                options: [{ label: "Salir del edificio ➜", next: 'fri_final' }] },
+            fri_final: { day: 'Viernes', snap: true,
+                text: "📧 6:30 PM. Estás a un paso de la puerta cuando te llega un correo del cliente VIP del jueves: 'URGENTE: necesitamos confirmación hoy'. Tu ordenador te mira. Tu sofá te llama.",
+                options: [
+                    { label: "Volver al escritorio y responder ahora mismo", next: 'fri_reply', pts: 40, e: -20, r: 20 },
+                    { label: "Ignorarlo hasta el lunes y confiar en la suerte", next: 'fri_ignore', pts: -15, e: 10, r: -30 }
+                ] },
+            fri_reply: { day: 'Viernes',
+                text: "📨 Respondes con calma, firmeza y tres emojis profesionales. El cliente contesta: 'Perfecto, gracias'. Qué fácil era. Eso no te hace sentir mejor. (+40 pts)",
+                options: [{ label: "Cerrar el portátil ➜", next: 'week_end' }] },
+            fri_ignore: { day: 'Viernes',
+                text: "📵 Pones el móvil en modo avión y te vas a casa. El lunes habrá un cliente enojado y una reunión. Hoy, sin embargo, hay sofá, series y paz. (-15 pts)",
+                options: [{ label: "Cerrar el portátil ➜", next: 'week_end' }] },
+
+            // ---------- FINAL ----------
+            week_end: { day: 'Fin de semana', ach: 'ach-week',
+                text: "🏖️ ¡SOBREVIVISTE A LA SEMANA COMPLETA! Dos días de libertad te esperan. Planeas productividad, ejercicio y orden. Lo más probable es que veas series hasta las 3 AM. Pero eso es problema del lunes.",
+                options: [{ label: "Empezar otra semana (masoquismo opcional)", next: 'mon_start', reset: true }] },
+            over_rep: { day: 'Despedido', over: true,
+                text: "📦 Tu reputación llegó a cero. Un hombre de recursos humanos te entrega una caja de cartón con tu planta, una taza y una lección que nadie quería enseñarte. Estás despedido.",
+                options: [{ label: "Volver a empezar la semana", next: 'mon_start', reset: true }] },
+            over_energy: { day: 'Colapso', over: true,
+                text: "🛌 Tu energía llegó a cero. Te desplomas sobre el teclado y escribes un correo con 4.000 'z' antes de perder el conocimiento. Los compañeros te rodean con preocupación... y fotos.",
+                options: [{ label: "Volver a empezar la semana", next: 'mon_start', reset: true }] }
+        };
+
+        function storyClampStat(v) { return Math.max(0, Math.min(100, Math.round(v))); }
+
+        function renderStoryStats() {
+            const e = storyClampStat(state.storyE), r = storyClampStat(state.storyR);
+            document.getElementById('val-energy').innerText = e;
+            document.getElementById('val-rep').innerText = r;
+            const be = document.getElementById('bar-energy'), br = document.getElementById('bar-rep');
+            be.style.width = e + '%';
+            br.style.width = r + '%';
+            be.classList.toggle('low', e <= 25);
+            br.classList.toggle('low', r <= 25);
+            document.getElementById('story-delta').innerText = storyLastDelta;
+        }
+
+        function renderStory() {
+            if(!storyScenes[state.storyScene]) {
+                state.storyScene = STORY_START;
+                state.storyE = STORY_BASE;
+                state.storyR = STORY_BASE;
+                state.storySnap = { scene: STORY_START, e: STORY_BASE, r: STORY_BASE };
+            }
+            const scene = storyScenes[state.storyScene];
+
+            document.getElementById('story-text').innerText = scene.text;
+
+            const dayIdx = STORY_DAYS.indexOf(scene.day);
+            document.getElementById('story-day').innerText =
+                dayIdx >= 0 ? `${scene.day} · ${dayIdx + 1}/5` : scene.day;
+
+            const opts = document.getElementById('story-options');
+            opts.innerHTML = '';
+            scene.options.forEach((opt, i) => {
+                const btn = document.createElement('button');
+                btn.className = 'btn-neon';
+                btn.innerText = opt.label;
+                btn.onclick = () => storyChoose(i);
+                opts.appendChild(btn);
+            });
+            renderStoryStats();
+        }
+
+        function storyChoose(i) {
+            const scene = storyScenes[state.storyScene];
+            if(!scene || !scene.options[i]) return;
+            let opt = scene.options[i];
+            let next = opt.next;
+            let pts = 0;
+
+            if(opt.reset) {
+                // Nueva semana: todo vuelve a empezar
+                state.storyE = STORY_BASE;
+                state.storyR = STORY_BASE;
+                state.storySnap = { scene: STORY_START, e: STORY_BASE, r: STORY_BASE };
+                storyLastDelta = '';
+            } else if(opt.retry) {
+                // Volver al último momento seguro, pagando energía
+                const snap = state.storySnap || { scene: STORY_START, e: STORY_BASE, r: STORY_BASE };
+                state.storyE = Math.max(5, snap.e - STORY_RETRY_COST);
+                state.storyR = snap.r;
+                next = snap.scene;
+                storyLastDelta = `🔁 Reintento: -${STORY_RETRY_COST} ⚡`;
+            } else {
+                // Las apuestas pueden salir mal
+                if(opt.risk && Math.random() < opt.risk.p) opt = Object.assign({}, opt, opt.risk);
+                next = opt.next;
+                pts = opt.pts || 0;
+
+                const dE = opt.e || 0, dR = opt.r || 0;
+                state.storyE = storyClampStat(state.storyE + dE);
+                state.storyR = storyClampStat(state.storyR + dR);
+
+                const parts = [];
+                if(dE) parts.push(`⚡ ${dE > 0 ? '+' : ''}${dE}`);
+                if(dR) parts.push(`💼 ${dR > 0 ? '+' : ''}${dR}`);
+                storyLastDelta = parts.join('  ·  ');
+
+                // ¿Se acabó la semana?
+                if(state.storyR <= 0) next = 'over_rep';
+                else if(state.storyE <= 0) next = 'over_energy';
+            }
+
+            state.storyScene = next;
+            if(storyScenes[next] && storyScenes[next].snap) {
+                state.storySnap = { scene: next, e: state.storyE, r: state.storyR };
+            }
+            if(pts) addPoints(pts); // addPoints también guarda el estado
+            saveToStorage();
+            renderStory();
+
+            const nextScene = storyScenes[next];
+            if(nextScene && nextScene.ach) unlockAchievement(nextScene.ach);
+            if(nextScene) {
+                const di = STORY_DAYS.indexOf(nextScene.day);
+                const dayNum = di >= 0 ? di + 1 : (next === 'week_end' ? 6 : 0);
+                if(dayNum) dailyReport('story_day', dayNum);
+                if(next === 'week_end') submitRecord('story', state.storyE + state.storyR);
+            }
+        }
+
+    </script>
+
+    <script>
+        // --- RULETA DEL CAOS: RETOS RANDOM SINGLEPLAYER ---
+        const chaosChallenges = [
+            "Juega una ronda de Simón sin equivocarte. Tu cerebro está bajo auditoría.",
+            "Consigue superar tu propio récord en el Clicker. Tus dedos tienen una reunión.",
+            "Adivina el número secreto en el menor número de intentos posible.",
+            "Gánale al Twingo rival. La Fórmula 1 está observando.",
+            "Juega piedra, papel o tijera y no culpes al azar.",
+            "Intenta ganar al Ta-Te-Ti. El sistema dice que no puedes.",
+            "Haz 20 clics en el Clicker. Sí, esto cuenta como ejercicio digital.",
+            "Completa una ronda de Simón sin decir 'yo sabía que seguía ese color'.",
+            "Genera un nick tan raro que parezca el nombre de un satélite.",
+            "Juega tres minijuegos distintos sin abandonar ninguno a mitad.",
+            "Intenta adivinar el número secreto en cinco intentos o menos.",
+            "Consigue un nuevo récord y presume humildemente durante 3 segundos.",
+            "Pierde una partida y declara que era una prueba científica.",
+            "Gana una ronda de piedra, papel o tijera sin negociar con la máquina.",
+            "Entra al minijuego que menos hayas usado. Sal de tu zona de confort.",
+            "Haz una pausa de 10 segundos antes de tu siguiente partida. Qué lujo.",
+            "Juega Simón y memoriza la secuencia como si fuera la contraseña del banco.",
+            "Vuelve a intentarlo después de perder. La dignidad es opcional.",
+            "Prueba todos los botones de un minijuego. Por investigación, obviamente.",
+            "Elige un juego al azar y juega una partida completa. Sin excusas."
+        ];
+
+        function spinChaosWheel() {
+            const result = document.getElementById('chaos-result');
+            if (!result) return;
+            const challenge = chaosChallenges[Math.floor(Math.random() * chaosChallenges.length)];
+            result.innerHTML = '<span><span class="chaos-tag">MISIÓN ASIGNADA</span><br>' +
+                challenge.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;') +
+                '</span>';
+        }
+
+</script>
+
+</body>
+</html>

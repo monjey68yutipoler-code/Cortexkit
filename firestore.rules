@@ -1,0 +1,285 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isValidUserWorkspace(data) {
+      return data.keys().hasAll(['uid', 'displayName', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['uid', 'displayName', 'createdAt', 'updatedAt']) &&
+        data.uid is string &&
+        data.uid.size() >= 1 &&
+        data.uid.size() <= 128 &&
+        data.uid.matches('^[a-zA-Z0-9_\\-]+$') &&
+        data.uid == request.auth.uid &&
+        data.displayName is string &&
+        data.displayName.size() >= 1 &&
+        data.displayName.size() <= 64 &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidVaultItem(data) {
+      return data.keys().hasAll([
+        'id',
+        'ownerUid',
+        'kind',
+        'title',
+        'content',
+        'url',
+        'language',
+        'sourceTool',
+        'tags',
+        'pinned',
+        'favorite',
+        'completed',
+        'archived',
+        'createdAt',
+        'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'id',
+        'ownerUid',
+        'kind',
+        'title',
+        'content',
+        'url',
+        'language',
+        'sourceTool',
+        'tags',
+        'pinned',
+        'favorite',
+        'completed',
+        'archived',
+        'createdAt',
+        'updatedAt'
+      ]) &&
+      data.id is string &&
+      data.id.size() >= 4 &&
+      data.id.size() <= 64 &&
+      data.id.matches('^[a-zA-Z0-9_\\-]+$') &&
+      data.ownerUid is string &&
+      data.ownerUid.size() >= 1 &&
+      data.ownerUid.size() <= 128 &&
+      data.ownerUid.matches('^[a-zA-Z0-9_\\-]+$') &&
+      data.ownerUid == request.auth.uid &&
+      data.kind is string &&
+      data.kind in ['note', 'link', 'snippet', 'task', 'tool'] &&
+      data.title is string &&
+      data.title.size() >= 1 &&
+      data.title.size() <= 140 &&
+      data.content is string &&
+      data.content.size() <= 20000 &&
+      data.url is string &&
+      data.url.size() <= 2048 &&
+      data.language is string &&
+      data.language.size() <= 32 &&
+      data.sourceTool is string &&
+      data.sourceTool.size() <= 48 &&
+      data.tags is list &&
+      data.tags.size() <= 10 &&
+      (data.tags.size() == 0 || (data.tags[0] is string && data.tags[0].size() >= 1 && data.tags[0].size() <= 24)) &&
+      data.pinned is bool &&
+      data.favorite is bool &&
+      data.completed is bool &&
+      data.archived is bool &&
+      data.createdAt is timestamp &&
+      data.updatedAt is timestamp;
+    }
+
+    function isValidWorkspacePreferences(data) {
+      return data.keys().hasAll([
+        'ownerUid',
+        'theme',
+        'focusSessionsCompleted',
+        'pinnedTools',
+        'createdAt',
+        'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'ownerUid',
+        'theme',
+        'focusSessionsCompleted',
+        'pinnedTools',
+        'createdAt',
+        'updatedAt'
+      ]) &&
+      data.ownerUid is string &&
+      data.ownerUid.size() >= 1 &&
+      data.ownerUid.size() <= 128 &&
+      data.ownerUid.matches('^[a-zA-Z0-9_\\-]+$') &&
+      data.ownerUid == request.auth.uid &&
+      data.theme is string &&
+      data.theme in ['light', 'dark'] &&
+      data.focusSessionsCompleted is int &&
+      data.focusSessionsCompleted >= 0 &&
+      data.focusSessionsCompleted <= 100000 &&
+      data.pinnedTools is list &&
+      data.pinnedTools.size() <= 12 &&
+      (data.pinnedTools.size() == 0 || (data.pinnedTools[0] is string && data.pinnedTools[0].size() >= 1 && data.pinnedTools[0].size() <= 32)) &&
+      data.createdAt is timestamp &&
+      data.updatedAt is timestamp;
+    }
+
+    match /users/{userId} {
+      allow get: if isVerified() &&
+        isValidId(userId) &&
+        userId == request.auth.uid;
+
+      allow list: if false;
+
+      allow create: if isVerified() &&
+        isValidId(userId) &&
+        userId == request.auth.uid &&
+        isValidUserWorkspace(incoming()) &&
+        incoming().uid == userId &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+
+      allow update: if isVerified() &&
+        isValidId(userId) &&
+        userId == request.auth.uid &&
+        isValidUserWorkspace(incoming()) &&
+        incoming().uid == existing().uid &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'updatedAt']);
+
+      allow delete: if isVerified() &&
+        isValidId(userId) &&
+        userId == request.auth.uid;
+
+      match /vaultItems/{itemId} {
+        allow get: if isVerified() &&
+          isValidId(userId) &&
+          isValidId(itemId) &&
+          userId == request.auth.uid &&
+          exists(/databases/$(database)/documents/users/$(userId)) &&
+          get(/databases/$(database)/documents/users/$(userId)).data.uid == request.auth.uid;
+
+        allow list: if isVerified() &&
+          userId == request.auth.uid &&
+          resource.data.ownerUid == request.auth.uid;
+
+        allow create: if isVerified() &&
+          isValidId(userId) &&
+          isValidId(itemId) &&
+          userId == request.auth.uid &&
+          isValidVaultItem(incoming()) &&
+          incoming().id == itemId &&
+          incoming().ownerUid == userId &&
+          incoming().createdAt == request.time &&
+          incoming().updatedAt == request.time &&
+          getAfter(/databases/$(database)/documents/users/$(userId)).data.uid == request.auth.uid;
+
+        allow update: if isVerified() &&
+          isValidId(userId) &&
+          isValidId(itemId) &&
+          userId == request.auth.uid &&
+          isValidVaultItem(incoming()) &&
+          incoming().id == existing().id &&
+          incoming().ownerUid == existing().ownerUid &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().updatedAt == request.time &&
+          exists(/databases/$(database)/documents/users/$(userId)) &&
+          get(/databases/$(database)/documents/users/$(userId)).data.uid == request.auth.uid &&
+          (
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'kind',
+              'title',
+              'content',
+              'url',
+              'language',
+              'sourceTool',
+              'tags',
+              'pinned',
+              'favorite',
+              'completed',
+              'archived',
+              'updatedAt'
+            ]) ||
+            incoming().diff(existing()).affectedKeys().hasOnly(['pinned', 'updatedAt']) ||
+            incoming().diff(existing()).affectedKeys().hasOnly(['favorite', 'updatedAt']) ||
+            incoming().diff(existing()).affectedKeys().hasOnly(['completed', 'updatedAt']) ||
+            incoming().diff(existing()).affectedKeys().hasOnly(['archived', 'updatedAt'])
+          );
+
+        allow delete: if isVerified() &&
+          isValidId(userId) &&
+          isValidId(itemId) &&
+          userId == request.auth.uid &&
+          exists(/databases/$(database)/documents/users/$(userId)) &&
+          get(/databases/$(database)/documents/users/$(userId)).data.uid == request.auth.uid;
+      }
+
+      match /settings/{settingId} {
+        allow get: if isVerified() &&
+          isValidId(userId) &&
+          isValidId(settingId) &&
+          settingId == 'preferences' &&
+          userId == request.auth.uid &&
+          exists(/databases/$(database)/documents/users/$(userId)) &&
+          get(/databases/$(database)/documents/users/$(userId)).data.uid == request.auth.uid;
+
+        allow list: if false;
+
+        allow create: if isVerified() &&
+          isValidId(userId) &&
+          isValidId(settingId) &&
+          settingId == 'preferences' &&
+          userId == request.auth.uid &&
+          isValidWorkspacePreferences(incoming()) &&
+          incoming().ownerUid == userId &&
+          incoming().createdAt == request.time &&
+          incoming().updatedAt == request.time &&
+          getAfter(/databases/$(database)/documents/users/$(userId)).data.uid == request.auth.uid;
+
+        allow update: if isVerified() &&
+          isValidId(userId) &&
+          isValidId(settingId) &&
+          settingId == 'preferences' &&
+          userId == request.auth.uid &&
+          isValidWorkspacePreferences(incoming()) &&
+          incoming().ownerUid == existing().ownerUid &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().updatedAt == request.time &&
+          exists(/databases/$(database)/documents/users/$(userId)) &&
+          get(/databases/$(database)/documents/users/$(userId)).data.uid == request.auth.uid &&
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'theme',
+            'focusSessionsCompleted',
+            'pinnedTools',
+            'updatedAt'
+          ]);
+
+        allow delete: if isVerified() &&
+          isValidId(userId) &&
+          isValidId(settingId) &&
+          settingId == 'preferences' &&
+          userId == request.auth.uid;
+      }
+    }
+  }
+}
